@@ -28,19 +28,26 @@ python3 -m venv .venv
 .venv/bin/pip install -q -r requirements.txt
 
 mkdir -p vendor
-if [ ! -d vendor/art ]; then
-  git clone -q --filter=blob:none --sparse https://github.com/redcanaryco/atomic-red-team vendor/art
-  git -C vendor/art sparse-checkout set atomics
-fi
-git -C vendor/art fetch -q --depth 1 origin "$ART_COMMIT" 2>/dev/null || true
-git -C vendor/art checkout -q "$ART_COMMIT"
-
-if [ ! -d vendor/attack ]; then
-  git clone -q --filter=blob:none --sparse https://github.com/mitre-attack/attack-stix-data vendor/attack
-  git -C vendor/attack sparse-checkout set --no-cone /enterprise-attack/enterprise-attack.json
-fi
-git -C vendor/attack fetch -q --depth 1 origin "$ATTACK_COMMIT" 2>/dev/null || true
-git -C vendor/attack checkout -q "$ATTACK_COMMIT"
+# fetch_pinned DIR URL COMMIT SPARSE_ARGS...: sparse, shallow checkout of one
+# pinned commit, retried because a dropped connection to GitHub is common.
+fetch_pinned() {
+  local dir=$1 url=$2 commit=$3; shift 3
+  for attempt in 1 2 3 4; do
+    if [ ! -d "$dir/.git" ]; then
+      rm -rf "$dir"
+      git clone -q --filter=blob:none --sparse --no-checkout "$url" "$dir" || { sleep $((attempt * 5)); continue; }
+      git -C "$dir" sparse-checkout set "$@" || { rm -rf "$dir"; sleep $((attempt * 5)); continue; }
+    fi
+    git -C "$dir" fetch -q --depth 1 origin "$commit" 2>/dev/null || true
+    git -C "$dir" checkout -q "$commit" && return 0
+    echo "fetch of $url failed (attempt $attempt), retrying" >&2
+    rm -rf "$dir"; sleep $((attempt * 5))
+  done
+  echo "could not fetch $url at $commit" >&2; return 1
+}
+fetch_pinned vendor/art https://github.com/redcanaryco/atomic-red-team "$ART_COMMIT" atomics
+fetch_pinned vendor/attack https://github.com/mitre-attack/attack-stix-data "$ATTACK_COMMIT" \
+  --no-cone /enterprise-attack/enterprise-attack.json
 
 .venv/bin/python -I lab/check_rules.py
 echo "setup done. Run: sudo .venv/bin/python lab/run_lab.py"

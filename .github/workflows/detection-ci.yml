@@ -35,10 +35,15 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Fetch pinned MITRE ATT&CK data
         run: |
-          git clone -q --filter=blob:none --sparse https://github.com/mitre-attack/attack-stix-data vendor/attack
-          git -C vendor/attack sparse-checkout set --no-cone /enterprise-attack/enterprise-attack.json
-          git -C vendor/attack fetch -q --depth 1 origin "$ATTACK_COMMIT"
-          git -C vendor/attack checkout -q "$ATTACK_COMMIT"
+          for attempt in 1 2 3 4; do
+            rm -rf vendor/attack
+            git clone -q --filter=blob:none --sparse --no-checkout https://github.com/mitre-attack/attack-stix-data vendor/attack &&
+            git -C vendor/attack sparse-checkout set --no-cone /enterprise-attack/enterprise-attack.json &&
+            git -C vendor/attack fetch -q --depth 1 origin "$ATTACK_COMMIT" &&
+            git -C vendor/attack checkout -q "$ATTACK_COMMIT" && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
       - name: Validate Sigma rules (pySigma validators, ATT&CK v20 tags)
         run: python lab/check_rules.py
       - name: Re-score rules against saved telemetry
