@@ -5,14 +5,16 @@ time (LD_PRELOAD on one command), reads of another process's memory through
 /proc/<pid>/mem (procfs cannot take an audit watch), and shell builtins such as
 `history -c`. This sensor hooks exactly those with eBPF:
 
-  tracepoint sys_enter_execve        scan envp for LD_PRELOAD= / LD_AUDIT=
-  tracepoint sys_enter_openat        opens of paths containing /mem (filtered to /proc/<pid>/mem later)
-  tracepoint sys_enter_process_vm_readv   another way to read a process's memory
-  uprobe bash:clear_history          the function behind `history -c`
+  execve / execveat            scan envp for LD_PRELOAD= / LD_AUDIT=
+  openat                       opens of paths containing /mem (filtered to /proc/<pid>/mem later)
+  process_vm_readv             another way to read a process's memory
+  uprobe bash:clear_history    the function behind `history -c`
 
-Pointers into user memory are wrapped in uptr() so bpftrace reads them with
-bpf_probe_read_user on every kernel; without it, some kernels (GitHub's Azure
-VMs) silently return empty strings.
+The syscalls are hooked on the raw sys_enter tracepoint rather than the
+per-syscall tracepoints (sys_enter_execve etc.). On GitHub's hosted runners
+the per-syscall tracepoints silently skipped most events from the job's own
+processes while the raw tracepoint saw all of them. That makes the sensor
+x86-64 only, since it reads syscall numbers and argument registers directly.
 
 Each event carries the kernel audit session id (task->sessionid), the same id
 auditd records, so the scorer ties eBPF events to tests exactly as it does audit
@@ -31,8 +33,9 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "config/ebpf/lab_sensor.bt")
 ENV_SLOTS = 64   # bpftrace needs literal array indices, so envp is checked slot by slot
-SLOTS_PER_PROBE = 16  # more than this in one program fails the eBPF verifier, so the scan is split
+SLOTS_PER_PROBE = 8   # more per program overflows the 512-byte eBPF stack, so the scan is split
 BASH = shutil.which("bash") or "/usr/bin/bash"
+NR = {"openat": 257, "process_vm_readv": 310, "execve": 59, "execveat": 322}  # x86-64 syscall numbers
 
 COLS = ["timestamp", "EventTime", "Session", "Kind", "ProcessId", "ParentProcessId", "Uid", "Comm",
         "Detail", "TargetPath", "TargetPid", "SelfAccess", "EnvVar"]
@@ -43,20 +46,27 @@ def build_script(path: str = SCRIPT) -> str:
     fmt = 'printf("EVT\\t%s\\t{kind}\\t%d\\t%d\\t%d\\t%d\\t%s\\t%s\\n", strftime("%s.%f", nsecs), pid, curtask->real_parent->tgid, curtask->sessionid, uid, comm, {detail});'
     lines = [head, 'BEGIN { printf("READY\\n"); }', ""]
     lines.append(f"uprobe:{BASH}:clear_history {{ " + fmt.format(kind="bash_clear_history", detail='"history -c"') + " }")
-    lines.append('tracepoint:syscalls:sys_enter_openat /strcontains(str(uptr(args.filename)), "/mem")/ { '
-                 + fmt.format(kind="open_mem_path", detail="str(uptr(args.filename))") + " }")
-    lines.append("tracepoint:syscalls:sys_enter_process_vm_readv { "
+    # Syscalls are read from the raw sys_enter tracepoint (x86-64 numbers, arguments
+    # from pt_regs). The per-syscall tracepoints miss events on some hosts, such
+    # as GitHub's runners, while the raw one fires for every syscall.
+    regs = "((struct pt_regs *)arg0)"
+    lines.append(f'rawtracepoint:sys_enter /arg1 == {NR["openat"]}/ {{ if (strcontains(str(uptr({regs}->si)), "/mem")) {{ '
+                 + fmt.format(kind="open_mem_path", detail=f"str(uptr({regs}->si))") + " } }")
+    lines.append(f"rawtracepoint:sys_enter /arg1 == {NR['process_vm_readv']}/ {{ "
                  + 'printf("EVT\\t%s\\tprocess_vm_readv\\t%d\\t%d\\t%d\\t%d\\t%s\\ttarget=%d\\n", strftime("%s.%f", nsecs), pid, '
-                   'curtask->real_parent->tgid, curtask->sessionid, uid, comm, args.pid); }')
+                   f'curtask->real_parent->tgid, curtask->sessionid, uid, comm, (int32){regs}->di); }}')
+    exec_filter = f"/arg1 == {NR['execve']} || arg1 == {NR['execveat']}/"
     for i in range(ENV_SLOTS):
         if i % SLOTS_PER_PROBE == 0:
             if i:
                 lines.append("}")
-            lines.append("tracepoint:syscalls:sys_enter_execve {")
-        e = f"uptr(args.envp)[{i}]"
-        lines.append(f'  if ({e} != 0) {{ if (strncmp(str(uptr({e})), "LD_PRELOAD=", 11) == 0 || strncmp(str(uptr({e})), "LD_AUDIT=", 9) == 0) {{ '
-                     + fmt.format(kind="exec_env", detail=f"str(uptr({e}))").replace('%s\\n", strftime', '%s\\t%s\\n", strftime').replace(
-                         f", str(uptr({e})));", f", str(uptr({e})), str(uptr(args.filename)));") + " } }")
+            lines.append(f"rawtracepoint:sys_enter {exec_filter} {{")
+            lines.append(f"  $envp = arg1 == {NR['execve']} ? {regs}->dx : {regs}->r10;")
+            lines.append(f"  $file = arg1 == {NR['execve']} ? {regs}->di : {regs}->si;")
+        lines.append(f"  $e = *uptr((uint64 *)($envp + {8 * i}));")
+        lines.append('  if ($e != 0) { $s = str(uptr($e)); if (strncmp($s, "LD_PRELOAD=", 11) == 0 || strncmp($s, "LD_AUDIT=", 9) == 0) { '
+                     + fmt.format(kind="exec_env", detail="$s").replace('%s\\n", strftime', '%s\\t%s\\n", strftime').replace(
+                         ", $s);", ", $s, str(uptr($file)));") + " } }")
     lines.append("}")
     text = "\n".join(lines) + "\n"
     os.makedirs(os.path.dirname(path), exist_ok=True)

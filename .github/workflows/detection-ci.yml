@@ -60,14 +60,9 @@ jobs:
       - name: eBPF sensor summary
         if: always()
         run: |
-          uname -r; bpftrace --version || true
-          f=ci-results/ebpf_events.log
-          echo "--- sensor messages (not events)"; sudo grep -v '^EVT' "$f" | head -20 || true
-          echo "--- events by kind"; sudo awk -F'\t' '/^EVT/{print $3}' "$f" | sort | uniq -c || true
-          echo "--- open_mem_path details"; sudo awk -F'\t' '/open_mem_path/{print $8, $9}' "$f" | sort | uniq -c | sort -rn | head -15 || true
-          echo "--- probe self-test"; sudo bash ci/ebpf_selftest.sh || true
-          echo "--- sample events"; sudo grep -E 'exec_env|proc_mem|process_vm' "$f" | cut -c1-200 | head -20 || true
-          sudo python3 -c "import json;d=json.load(open('ci-results/run_log.json'));[print(t.get('id'),t.get('exit'),repr((t.get('output') or '')[-300:])) for t in d['tests'] if str(t.get('id','')).startswith(('T1003.007','T1574.006'))]" || true
+          echo "kernel $(uname -r), $(bpftrace --version)"
+          echo "sensor events by kind:"
+          sudo awk -F'\t' '/^EVT/{print $3}' ci-results/ebpf_events.log | sort | uniq -c || true
       - name: Coverage gate
         run: python3 lab/coverage_gate.py --results ci-results/results.json --label "live run on a fresh VM"
       - name: Keep the run's reports
