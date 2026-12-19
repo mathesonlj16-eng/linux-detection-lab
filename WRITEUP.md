@@ -27,7 +27,7 @@ are single discovery commands, left alone on purpose.
    builtin), `LD_PRELOAD` set inline (auditd never records environment
    variables) and a Python script reading /proc/<pid>/mem (procfs cannot be
    watched) are invisible to auditd. I wrote an eBPF sensor with a uprobe on
-   bash and two syscall tracepoints that catches all three, tagged with the same
+   bash and raw syscall-entry hooks that catches all three, tagged with the same
    audit session id so both sensors are scored the same way. Its first version
    raised a false alarm on the platform's own legitimate preloads, which I tuned out.
 3. **Verifying the attack ran.** One test printed `insmod: not found` and exited
@@ -52,7 +52,7 @@ are single discovery commands, left alone on purpose.
   reverse shells) and scores 64 custom Sigma rules against auditd and eBPF
   telemetry; 59 of 65 attacks alerted with zero alert-level false positives on a
   benign baseline.
-- Wrote an eBPF sensor in bpftrace (syscall tracepoints and a bash uprobe) that
+- Wrote an eBPF sensor in bpftrace (raw syscall tracepoint and a bash uprobe) that
   closed all three of auditd's blind spots in the lab: inline LD_PRELOAD, /proc
   memory scraping and in-memory history clearing.
 - Wrote a Python normalizer that rebuilds multi-record Linux audit events into
@@ -63,7 +63,9 @@ are single discovery commands, left alone on purpose.
   gap with its root cause.
 - Set up detection-as-code CI in GitHub Actions: every rule change is validated,
   re-scored and tested against live attacks on a fresh VM, with a gate that
-  fails the build when coverage regresses.
+  fails the build when coverage regresses. The first GitHub run exposed a kernel
+  difference that silenced two eBPF detections; I traced it with a probe
+  self-test and moved the sensor to the raw syscall tracepoint.
 - Wrote Sigma correlation rules (SSH password guessing, port sweep,
   decode-then-execute, discovery burst) compiled to SQL with pySigma, and
   produced an ATT&CK Navigator coverage layer.
@@ -101,4 +103,4 @@ purple teaming, false-positive tuning, Python, SQL, reproducible lab design.
 >
 > #DetectionEngineering #BlueTeam #MITREATTACK #Sigma #eBPF #Linux
 
-Attach `results/coverage.png`. Link the repository only once it is public.
+Attach `results/coverage.png` and link https://github.com/mathesonlj16-eng/linux-detection-lab.

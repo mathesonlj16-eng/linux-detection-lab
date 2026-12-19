@@ -1,5 +1,7 @@
 # Linux Detection Lab: Atomic Red Team vs auditd, eBPF and Sigma
 
+[![detection-ci](https://github.com/mathesonlj16-eng/linux-detection-lab/actions/workflows/detection-ci.yml/badge.svg)](https://github.com/mathesonlj16-eng/linux-detection-lab/actions/workflows/detection-ci.yml)
+
 A reproducible purple-team lab. It runs real attack simulations on a Linux host,
 records them with the kernel audit system and an eBPF sensor, detects them with
 Sigma rules, and
@@ -76,9 +78,9 @@ Things that make it more than a rule dump:
   reported as a detection timeline.
 - **A second sensor where auditd is blind.** auditd cannot see environment
   variables, reads of another process's memory through /proc, or shell
-  builtins. A small eBPF sensor written in bpftrace hooks exactly those (execve
-  tracepoint, openat and process_vm_readv tracepoints, a uprobe on bash's
-  `clear_history`) and tags each event with the kernel audit session, so both
+  builtins. A small eBPF sensor written in bpftrace hooks exactly those (execve,
+  openat and process_vm_readv on the raw syscall-entry tracepoint, and a uprobe
+  on bash's `clear_history`) and tags each event with the kernel audit session, so both
   sensors are scored the same way. It closed all three blind spots. Falco's
   package servers were not reachable from the build machine, which is why the
   sensor is hand-written; the hooks are the same ones Falco and Tetragon use.
@@ -116,7 +118,8 @@ saved `results/events.db` in seconds, no need to re-run the attacks.
    runs the coverage gate. Takes seconds; no attacks run.
 2. **live-lab**: boots a fresh GitHub VM, runs `setup.sh`, then all 65 attack
    simulations with auditd and the eBPF sensor, and runs the gate on the fresh
-   results. The reports are kept as a build artifact.
+   results. The reports are kept as a build artifact. On GitHub's runners it
+   catches the same 59 of 65 as the local run.
 
 The gate (`lab/coverage_gate.py`) fails the build if any test listed in
 `ci/coverage-baseline.json` no longer raises an alert, or if the benign baseline

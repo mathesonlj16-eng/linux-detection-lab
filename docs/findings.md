@@ -60,6 +60,16 @@ checks more than about 16 environment slots, so the scan is split across four
 execve probes (64 variables in all); and kprobes were not available in this VM,
 so everything uses tracepoints and uprobes.
 
+The first CI run on GitHub's hosted runners (kernel 7.0) missed two of the three
+eBPF-only detections. A short probe self-test showed why: the per-syscall
+tracepoints (`syscalls:sys_enter_openat` and friends) fired for the runner's own
+daemons but skipped almost every event from the job's processes, so `dd` and
+`python3` opening `/proc/<pid>/mem` were never seen. The raw
+`sys_enter` tracepoint saw every one of them. The sensor now hooks the raw
+tracepoint and reads the syscall number and argument registers itself (x86-64
+only), and the GitHub run catches the same 59 of 65 as the local one. Side
+benefit: the sensor now attaches in about a second instead of 90.
+
 ## Still missed
 
 | Test | Why | Could it be fixed? |
@@ -85,6 +95,11 @@ reconnaissance. It stays at low severity as a hunting signal.
   correlation caught the dangerous form in the T1059.004 obfuscated-script test.
 
 ## Lessons from building it
+
+- **A sensor that works on one kernel can go quiet on another.** The eBPF
+  sensor passed every local test, then silently missed events on GitHub's
+  runners. The CI run caught it, which is the point of running the lab
+  somewhere other than the machine it was built on.
 
 - **Check that the attack actually ran.** The first kernel module test printed
   `insmod: not found` and exited 0 because the Atomic ends with `exit 0`. It
