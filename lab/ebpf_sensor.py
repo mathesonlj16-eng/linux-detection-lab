@@ -10,6 +10,10 @@ time (LD_PRELOAD on one command), reads of another process's memory through
   tracepoint sys_enter_process_vm_readv   another way to read a process's memory
   uprobe bash:clear_history          the function behind `history -c`
 
+Pointers into user memory are wrapped in uptr() so bpftrace reads them with
+bpf_probe_read_user on every kernel; without it, some kernels (GitHub's Azure
+VMs) silently return empty strings.
+
 Each event carries the kernel audit session id (task->sessionid), the same id
 auditd records, so the scorer ties eBPF events to tests exactly as it does audit
 events. Output is one tab-separated line per event.
@@ -39,8 +43,8 @@ def build_script(path: str = SCRIPT) -> str:
     fmt = 'printf("EVT\\t%s\\t{kind}\\t%d\\t%d\\t%d\\t%d\\t%s\\t%s\\n", strftime("%s.%f", nsecs), pid, curtask->real_parent->tgid, curtask->sessionid, uid, comm, {detail});'
     lines = [head, 'BEGIN { printf("READY\\n"); }', ""]
     lines.append(f"uprobe:{BASH}:clear_history {{ " + fmt.format(kind="bash_clear_history", detail='"history -c"') + " }")
-    lines.append('tracepoint:syscalls:sys_enter_openat /strcontains(str(args.filename), "/mem")/ { '
-                 + fmt.format(kind="open_mem_path", detail="str(args.filename)") + " }")
+    lines.append('tracepoint:syscalls:sys_enter_openat /strcontains(str(uptr(args.filename)), "/mem")/ { '
+                 + fmt.format(kind="open_mem_path", detail="str(uptr(args.filename))") + " }")
     lines.append("tracepoint:syscalls:sys_enter_process_vm_readv { "
                  + 'printf("EVT\\t%s\\tprocess_vm_readv\\t%d\\t%d\\t%d\\t%d\\t%s\\ttarget=%d\\n", strftime("%s.%f", nsecs), pid, '
                    'curtask->real_parent->tgid, curtask->sessionid, uid, comm, args.pid); }')
@@ -49,10 +53,10 @@ def build_script(path: str = SCRIPT) -> str:
             if i:
                 lines.append("}")
             lines.append("tracepoint:syscalls:sys_enter_execve {")
-        e = f"args.envp[{i}]"
-        lines.append(f'  if ({e} != 0) {{ if (strncmp(str({e}), "LD_PRELOAD=", 11) == 0 || strncmp(str({e}), "LD_AUDIT=", 9) == 0) {{ '
-                     + fmt.format(kind="exec_env", detail=f"str({e})").replace('%s\\n", strftime', '%s\\t%s\\n", strftime').replace(
-                         f", str({e}));", f", str({e}), str(args.filename));") + " } }")
+        e = f"uptr(args.envp)[{i}]"
+        lines.append(f'  if ({e} != 0) {{ if (strncmp(str(uptr({e})), "LD_PRELOAD=", 11) == 0 || strncmp(str(uptr({e})), "LD_AUDIT=", 9) == 0) {{ '
+                     + fmt.format(kind="exec_env", detail=f"str(uptr({e}))").replace('%s\\n", strftime', '%s\\t%s\\n", strftime').replace(
+                         f", str(uptr({e})));", f", str(uptr({e})), str(uptr(args.filename)));") + " } }")
     lines.append("}")
     text = "\n".join(lines) + "\n"
     os.makedirs(os.path.dirname(path), exist_ok=True)
