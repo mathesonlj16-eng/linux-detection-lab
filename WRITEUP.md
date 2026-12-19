@@ -39,7 +39,10 @@ are single discovery commands, left alone on purpose.
 5. **Single tests overstate coverage.** An end-to-end intrusion used
    `find -name 'id_*'` and slipped past a key-search rule that the atomic test
    had passed. I fixed it, and documented the change in a tuning log.
-6. **Current framework.** Mapped to ATT&CK v20.1, which split Defense Evasion
+6. **Detection-as-code.** A GitHub workflow validates every rule, re-scores
+   the rules against saved telemetry and replays all 65 attacks on a fresh VM on
+   every change; a coverage gate fails the build if a detection regresses.
+7. **Current framework.** Mapped to ATT&CK v20.1, which split Defense Evasion
    into Stealth and Defense Impairment, validated against the pinned STIX data.
 
 ## Resume bullets (pick two or three)
@@ -58,6 +61,9 @@ are single discovery commands, left alone on purpose.
 - Showed that command-line rules alone caught 34 of 65 attacks while file,
   kernel and PAM telemetry raised coverage to 56, and documented each remaining
   gap with its root cause.
+- Set up detection-as-code CI in GitHub Actions: every rule change is validated,
+  re-scored and tested against live attacks on a fresh VM, with a gate that
+  fails the build when coverage regresses.
 - Wrote Sigma correlation rules (SSH password guessing, port sweep,
   decode-then-execute, discovery burst) compiled to SQL with pySigma, and
   produced an ATT&CK Navigator coverage layer.

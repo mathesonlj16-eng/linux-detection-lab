@@ -107,6 +107,23 @@ sudo .venv/bin/python lab/run_lab.py --only T1003.008-cat-shadow,T1046-devtcp-sc
 `--rescore` is the detection-engineering loop: edit a rule, re-score against the
 saved `results/events.db` in seconds, no need to re-run the attacks.
 
+## Continuous testing (detection-as-code)
+
+`.github/workflows/detection-ci.yml` runs on every push and pull request:
+
+1. **rules**: validates every Sigma rule with pySigma (including ATT&CK v20
+   tags), re-scores the rules against the telemetry saved in `results/`, and
+   runs the coverage gate. Takes seconds; no attacks run.
+2. **live-lab**: boots a fresh GitHub VM, runs `setup.sh`, then all 65 attack
+   simulations with auditd and the eBPF sensor, and runs the gate on the fresh
+   results. The reports are kept as a build artifact.
+
+The gate (`lab/coverage_gate.py`) fails the build if any test listed in
+`ci/coverage-baseline.json` no longer raises an alert, or if the benign baseline
+starts raising alerts. Deleting the shred rule, for example, fails it with
+`T1070.004-shred: missed`. After a deliberate improvement, record the new
+baseline with `python lab/coverage_gate.py --write-baseline`.
+
 ## Layout
 
 | Path | What it is |
@@ -124,6 +141,8 @@ saved `results/events.db` in seconds, no need to re-run the attacks.
 | `lab/detect.py` | Sigma → SQL (pySigma SQLite backend) → matches |
 | `lab/run_lab.py` | orchestration: snapshot, sessions, simulations, restore, scoring |
 | `lab/report.py` | scoring and report writers |
+| `lab/coverage_gate.py`, `ci/coverage-baseline.json` | coverage regression gate used by CI |
+| `.github/workflows/detection-ci.yml` | rule validation, re-scoring and a live attack run on every change |
 | `docs/findings.md` | what was missed and why, and what tuning changed |
 | `WRITEUP.md` | project summary, resume bullets, LinkedIn draft |
 
