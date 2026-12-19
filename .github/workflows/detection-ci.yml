@@ -1,0 +1,68 @@
+# Detection-as-code: every change to the rules, the normalizer or the
+# simulations is tested against attacks before it lands.
+#
+#   rules     validates the Sigma rules and re-scores them against the
+#             telemetry saved in results/ (seconds, no attacks run)
+#   live-lab  boots a fresh GitHub VM, installs auditd and the eBPF sensor,
+#             runs all 65 attack simulations, and scores them
+#
+# Both fail if a test that used to raise an alert no longer does, or if the
+# benign baseline starts raising alerts (see ci/coverage-baseline.json).
+name: detection-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ATTACK_COMMIT: a8db2f52eb933c9c99060c123e088b3326d3a607
+
+jobs:
+  rules:
+    name: Validate rules and re-score saved telemetry
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Fetch pinned MITRE ATT&CK data
+        run: |
+          git clone -q --filter=blob:none --sparse https://github.com/mitre-attack/attack-stix-data vendor/attack
+          git -C vendor/attack sparse-checkout set --no-cone /enterprise-attack/enterprise-attack.json
+          git -C vendor/attack fetch -q --depth 1 origin "$ATTACK_COMMIT"
+          git -C vendor/attack checkout -q "$ATTACK_COMMIT"
+      - name: Validate Sigma rules (pySigma validators, ATT&CK v20 tags)
+        run: python lab/check_rules.py
+      - name: Re-score rules against saved telemetry
+        run: python lab/run_lab.py --rescore
+      - name: Coverage gate
+        run: python lab/coverage_gate.py --label "re-score against saved telemetry"
+
+  live-lab:
+    name: Run the attack simulations on a fresh VM
+    needs: rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install auditd, eBPF tooling and pinned Atomic Red Team
+        run: sudo ./setup.sh
+      - name: Run all simulations with auditd and the eBPF sensor
+        run: sudo .venv/bin/python lab/run_lab.py --out ci-results
+      - name: Coverage gate
+        run: python3 lab/coverage_gate.py --results ci-results/results.json --label "live run on a fresh VM"
+      - name: Keep the run's reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-lab-results
+          path: ci-results/
+          retention-days: 30
