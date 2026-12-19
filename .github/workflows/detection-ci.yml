@@ -57,6 +57,15 @@ jobs:
         run: sudo ./setup.sh
       - name: Run all simulations with auditd and the eBPF sensor
         run: sudo .venv/bin/python lab/run_lab.py --out ci-results
+      - name: eBPF sensor summary
+        if: always()
+        run: |
+          uname -r; bpftrace --version || true
+          f=ci-results/ebpf_events.log
+          echo "--- sensor messages (not events)"; sudo grep -v '^EVT' "$f" | head -20 || true
+          echo "--- events by kind"; sudo awk -F'\t' '/^EVT/{print $3}' "$f" | sort | uniq -c || true
+          echo "--- sample events"; sudo grep -E 'exec_env|proc_mem|process_vm' "$f" | cut -c1-200 | head -20 || true
+          sudo python3 -c "import json;d=json.load(open('ci-results/run_log.json'));[print(t.get('id'),t.get('exit'),repr((t.get('output') or '')[-300:])) for t in d['tests'] if str(t.get('id','')).startswith(('T1003.007','T1574.006'))]" || true
       - name: Coverage gate
         run: python3 lab/coverage_gate.py --results ci-results/results.json --label "live run on a fresh VM"
       - name: Keep the run's reports
