@@ -9,9 +9,10 @@ tracepoint:syscalls:sys_enter_execveat { printf("EXECAT pid=%d comm=%s\n", pid, 
 tracepoint:syscalls:sys_enter_openat /comm != "systemd" && comm != "bpftrace"/ { printf("OPEN pid=%d comm=%s path=[%s]\n", pid, comm, str(uptr(args.filename))); }
 tracepoint:syscalls:sys_enter_openat2 { printf("OPEN2 pid=%d comm=%s\n", pid, comm); }
 tracepoint:syscalls:sys_enter_open { printf("OPEN0 pid=%d comm=%s\n", pid, comm); }
+tracepoint:syscalls:sys_enter_execve,tracepoint:syscalls:sys_enter_openat { @n[probe] = count(); @c[probe, comm] = count(); }
 BEGIN { printf("READY\n"); }
 BT
-bpftrace /tmp/selftest.bt > /tmp/selftest.out 2>&1 &
+bpftrace -B none /tmp/selftest.bt > /tmp/selftest.out 2>&1 &
 BP=$!
 for i in $(seq 1 120); do grep -q READY /tmp/selftest.out && break; sleep 1; done
 sleep 1
@@ -20,5 +21,7 @@ echo "target=$SP shell=$$"
 env -i LD_PRELOAD=/tmp/x.so A=1 /bin/true 2>/dev/null
 dd if=/proc/$SP/mem of=/dev/null bs=1 count=0 2>/dev/null
 python3 -c "open('/proc/$SP/mem','rb').close()"
-kill $SP; sleep 2; kill $BP; sleep 1
-grep -vE 'comm=(provjobd|hosted-compute|Runner|dotnet|node)' /tmp/selftest.out | cut -c1-200 | head -60
+sleep 1; kill $SP; sleep 3; kill -INT $BP; sleep 3
+grep -vE 'comm=(provjobd|hosted-compute|Runner|dotnet|node)' /tmp/selftest.out | grep -v '^@c' | cut -c1-200 | head -60
+grep '^@c' /tmp/selftest.out | sort -t: -k2 -rn | head -25
+dmesg 2>/dev/null | grep -iE 'bpf|trace' | tail -5
