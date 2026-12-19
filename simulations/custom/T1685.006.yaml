@@ -1,0 +1,11 @@
+attack_technique: T1685.006
+display_name: Clear Linux system logs (lab custom)
+atomic_tests:
+- name: truncate btmp and lastlog
+  description: Wipes failed-login and last-login records with truncate and a shell redirect. The audit log itself is left alone so the lab keeps its evidence.
+  supported_platforms: [linux]
+  executor:
+    name: sh
+    command: |
+      truncate -s 0 /var/log/lastlog
+      cat /dev/null > /var/log/btmp

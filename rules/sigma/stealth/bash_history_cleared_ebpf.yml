@@ -1,0 +1,22 @@
+title: Bash History Cleared in Memory (eBPF)
+id: 0200581b-ec40-5219-80f1-bfc61c53de03
+status: experimental
+description: The eBPF sensor caught bash's clear_history function, which runs for `history -c`. A shell builtin
+  creates no process and no file change, so auditd never sees it.
+references:
+- https://attack.mitre.org/techniques/T1070/003/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.stealth
+- attack.t1070.003
+logsource:
+  product: linux
+  service: ebpf
+detection:
+  selection:
+    Kind: bash_clear_history
+  condition: selection
+falsepositives:
+- Users clearing their own history
+level: medium

@@ -1,0 +1,50 @@
+title: Outbound connection attempt
+id: f940dc79-7a8d-571b-a24d-ca669abf2be8
+name: lab_outbound_connect
+status: experimental
+description: Base rule for the port sweep correlation.
+references:
+- https://attack.mitre.org/techniques/T1046/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.discovery
+- attack.t1046
+logsource:
+  product: linux
+  category: network_connection
+detection:
+  selection:
+    Initiated: 'true'
+  condition: selection
+falsepositives:
+- n/a
+level: informational
+generate: false
+---
+title: Port Sweep from a Single Process
+id: aee11a0b-4c5f-5f63-a426-fdc8a69c3e16
+status: experimental
+description: One program tried 25 or more different destination ports within a minute in one login session, whatever
+  the tool is (nmap, nc, or a bash /dev/tcp loop that forks a subshell per port).
+references:
+- https://attack.mitre.org/techniques/T1046/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.discovery
+- attack.t1046
+correlation:
+  type: value_count
+  rules:
+  - lab_outbound_connect
+  group-by:
+  - Session
+  - Image
+  timespan: 1m
+  condition:
+    field: DestinationPort
+    gte: 25
+falsepositives:
+- Monitoring systems that probe many services
+level: high

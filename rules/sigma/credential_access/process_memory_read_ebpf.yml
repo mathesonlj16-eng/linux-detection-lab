@@ -1,0 +1,33 @@
+title: Another Process Memory Opened or Read (eBPF)
+id: 2e576361-1774-5032-820f-d56338a3f91f
+status: experimental
+description: The eBPF sensor saw /proc/<pid>/mem opened, or process_vm_readv called, against a different process.
+  This is how memory scrapers pull secrets out of running programs, and procfs cannot take an audit watch.
+references:
+- https://attack.mitre.org/techniques/T1003/007/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.credential-access
+- attack.t1003.007
+logsource:
+  product: linux
+  service: ebpf
+detection:
+  selection:
+    Kind:
+    - proc_mem_open
+    - process_vm_readv
+  filter_self:
+    SelfAccess: 'true'
+  filter_debuggers:
+    Comm:
+    - gdb
+    - lldb
+    - strace
+    - ltrace
+    - perf
+  condition: selection and not 1 of filter_*
+falsepositives:
+- Debuggers and profilers
+level: high

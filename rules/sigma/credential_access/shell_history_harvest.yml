@@ -1,0 +1,39 @@
+title: Shell History Read for Secrets
+id: 1600a9b2-116d-5846-b61b-c13264f06c46
+status: experimental
+description: A viewing or searching tool read a shell or database client history file, a common way to find passwords
+  typed on the command line.
+references:
+- https://attack.mitre.org/techniques/T1552/003/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.credential-access
+- attack.t1552.003
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_tool:
+    Image|endswith:
+    - /cat
+    - /grep
+    - /egrep
+    - /less
+    - /more
+    - /head
+    - /tail
+    - /strings
+    - /awk
+  selection_file:
+    CommandLine|contains:
+    - .bash_history
+    - .zsh_history
+    - .sh_history
+    - .mysql_history
+    - .psql_history
+    - .python_history
+  condition: all of selection_*
+falsepositives:
+- A user reviewing their own history
+level: medium

@@ -1,0 +1,25 @@
+title: Kernel Module Load Syscall
+id: a94b88ca-6f5c-5863-9ab1-7ca0071c06ed
+status: experimental
+description: init_module or finit_module was called (success or not). Any module load attempt on a server is worth
+  a look.
+references:
+- https://attack.mitre.org/techniques/T1547/006/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.persistence
+- attack.t1547.006
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    type: SYSCALL
+    SYSCALL:
+    - init_module
+    - finit_module
+  condition: selection
+falsepositives:
+- Driver loads at boot and by package installs
+level: medium

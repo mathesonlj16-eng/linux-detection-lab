@@ -1,0 +1,22 @@
+title: Named Pipe Wired to Netcat
+id: c15015cf-5b66-50f9-8000-f669274be116
+status: experimental
+description: 'mkfifo and netcat in one command line: the reverse shell recipe for systems whose nc lacks -e.'
+references:
+- https://attack.mitre.org/techniques/T1095/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.command-and-control
+- attack.t1095
+- attack.t1059.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    CommandLine|re: mkfifo.*\b(nc|ncat|netcat|telnet|socat)\s
+  condition: selection
+falsepositives:
+- Unlikely
+level: high

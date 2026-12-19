@@ -1,0 +1,22 @@
+title: Python pty.spawn Shell
+id: 98e8080f-0f1e-5ffb-9b4a-63d64ae2d3e3
+status: experimental
+description: python's pty.spawn used to start an interactive shell, the standard way to upgrade a reverse shell.
+references:
+- https://attack.mitre.org/techniques/T1059/006/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.execution
+- attack.t1059.006
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|re: /python[0-9.]*$
+    CommandLine|contains: pty.spawn
+  condition: selection
+falsepositives:
+- Rare outside of CTF and testing
+level: high

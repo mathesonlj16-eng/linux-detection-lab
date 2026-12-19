@@ -1,0 +1,23 @@
+title: File Timestamp Set Explicitly with touch
+id: 79bc0318-e776-530c-83a1-08afb3983aeb
+status: experimental
+description: touch was given an explicit time (-t, -d) or a reference file (-r), the classic way to make a planted
+  file look old.
+references:
+- https://attack.mitre.org/techniques/T1070/006/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.stealth
+- attack.t1070.006
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: /touch
+    CommandLine|re: \s-[a-zA-Z]*[tdr]\b|\s--(date|reference)
+  condition: selection
+falsepositives:
+- Build systems normalising timestamps
+level: medium

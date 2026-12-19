@@ -1,0 +1,23 @@
+title: Immutable or Append-Only Attribute Changed
+id: bffaf5a2-c4a2-5cd3-ad0f-582b90361f62
+status: experimental
+description: chattr added or removed the immutable (i) or append-only (a) attribute. Attackers remove it to tamper
+  with protected files and add it to stop defenders deleting their persistence.
+references:
+- https://attack.mitre.org/techniques/T1222/002/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.defense-impairment
+- attack.t1222.002
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: /chattr
+    CommandLine|re: \s[+-][a-zA-Z]*[ia]
+  condition: selection
+falsepositives:
+- Administrators protecting configuration files
+level: medium

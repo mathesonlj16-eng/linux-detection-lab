@@ -1,0 +1,29 @@
+title: Dangerous File Capability Granted
+id: b671db33-a086-56bf-a865-4889527a3bc0
+status: experimental
+description: setcap gave a binary a capability that allows privilege escalation (cap_setuid, cap_setgid, cap_sys_admin,
+  cap_dac_override, cap_sys_ptrace).
+references:
+- https://attack.mitre.org/techniques/T1548/001/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.privilege-escalation
+- attack.t1548.001
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: /setcap
+    CommandLine|contains:
+    - cap_setuid
+    - cap_setgid
+    - cap_sys_admin
+    - cap_dac_override
+    - cap_dac_read_search
+    - cap_sys_ptrace
+  condition: selection
+falsepositives:
+- Rare; some container tooling
+level: high

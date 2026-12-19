@@ -1,0 +1,25 @@
+title: Crontab Replaced from a File or Editor
+id: 64dbe1ec-a94f-5e6d-a5fa-e816ed764b57
+status: experimental
+description: crontab run to install a new table (from a file, stdin or the editor) rather than to list it.
+references:
+- https://attack.mitre.org/techniques/T1053/003/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.persistence
+- attack.t1053.003
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: /crontab
+  filter_list:
+    CommandLine|re: \s-(l|r)\b
+  filter_bare:
+    CommandLine|re: ^\S*crontab$
+  condition: selection and not 1 of filter_*
+falsepositives:
+- Users editing their own crontab
+level: low

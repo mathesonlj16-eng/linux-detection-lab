@@ -1,0 +1,11 @@
+attack_technique: T1046
+display_name: Network Service Discovery (lab custom)
+atomic_tests:
+- name: bash /dev/tcp port sweep
+  description: Sweeps the first 300 TCP ports on localhost with bash's /dev/tcp, no scanner binary. Same idea as Atomic T1046 test 1, smaller range.
+  supported_platforms: [linux]
+  executor:
+    name: bash
+    command: |
+      for port in $(seq 1 300); do (echo >/dev/tcp/127.0.0.1/$port) >/dev/null 2>&1 && echo "port $port open"; done
+      exit 0

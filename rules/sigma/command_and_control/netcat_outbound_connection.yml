@@ -1,0 +1,31 @@
+title: Netcat-Style Tool Connected Out
+id: 0ba33f91-6b61-53d5-a48a-86b58bd8951a
+status: experimental
+description: nc, ncat, netcat or socat made an outbound connection that did not fail (netcat connects non-blocking,
+  so the kernel reports "in progress" rather than success).
+references:
+- https://attack.mitre.org/techniques/T1095/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.command-and-control
+- attack.t1095
+logsource:
+  product: linux
+  category: network_connection
+detection:
+  selection:
+    Image|endswith:
+    - /nc
+    - /ncat
+    - /netcat
+    - /nc.openbsd
+    - /nc.traditional
+    - /socat
+    Success:
+    - 'yes'
+    - in_progress
+  condition: selection
+falsepositives:
+- Administrators testing connectivity
+level: medium

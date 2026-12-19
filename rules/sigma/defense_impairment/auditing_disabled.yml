@@ -1,0 +1,22 @@
+title: Kernel Auditing Disabled
+id: 211be893-a08e-51f1-bcdf-bb4874d5d95e
+status: experimental
+description: The kernel reported audit_enabled set to 0, which stops all audit events.
+references:
+- https://attack.mitre.org/techniques/T1685/004/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.defense-impairment
+- attack.t1685.004
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    type: CONFIG_CHANGE
+    audit_enabled: 0
+  condition: selection
+falsepositives:
+- None expected
+level: critical

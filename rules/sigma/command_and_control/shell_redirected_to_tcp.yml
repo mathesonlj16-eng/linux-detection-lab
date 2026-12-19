@@ -1,0 +1,26 @@
+title: Interactive Shell Redirected to a TCP Socket
+id: 7c64fa80-365f-5087-8a12-61eaa920d541
+status: experimental
+description: 'A command line that sends a shell''s input and output to bash''s /dev/tcp or /dev/udp pseudo-device:
+  the classic one-line reverse shell.'
+references:
+- https://attack.mitre.org/techniques/T1095/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.command-and-control
+- attack.t1095
+- attack.t1059.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    CommandLine|contains:
+    - /dev/tcp/
+    - /dev/udp/
+    CommandLine|re: (sh|bash|zsh)\s+-i|0>&1|>&\s*/dev/(tcp|udp)
+  condition: selection
+falsepositives:
+- Very rare in legitimate use
+level: high

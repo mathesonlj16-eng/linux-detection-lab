@@ -1,0 +1,46 @@
+title: Shell Startup File Modified
+id: 0ef00284-5ac2-5ac7-b19b-879448e0e5c3
+status: experimental
+description: A system-wide or root shell startup file was written. Code added here runs at every login or new shell.
+references:
+- https://attack.mitre.org/techniques/T1546/004/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.persistence
+- attack.t1546.004
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection_path:
+  - TargetFilename:
+    - /etc/profile
+    - /etc/bash.bashrc
+    - /etc/zsh/zshrc
+  - TargetFilename|startswith: /etc/profile.d/
+  - TargetFilename|endswith:
+    - /.bashrc
+    - /.profile
+    - /.bash_profile
+    - /.bash_logout
+    - /.zshrc
+  selection_op:
+    Operation:
+    - create
+    - write
+    - truncate
+    - append
+    - rename_to
+    - link
+  filter_pkg:
+    Image|endswith:
+    - /dpkg
+    - /apt
+    - /rpm
+    - /dnf
+    - /yum
+  condition: all of selection_* and not filter_pkg
+falsepositives:
+- Users customising their own shell
+level: medium

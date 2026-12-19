@@ -1,0 +1,44 @@
+title: Shadow File Named on Command Line
+id: eb595bcc-7fe5-5917-9f03-e13f9ed97ebe
+status: experimental
+description: A file viewing or copying tool was run with /etc/shadow or /etc/gshadow as an argument.
+references:
+- https://attack.mitre.org/techniques/T1003/008/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.credential-access
+- attack.t1003.008
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_tool:
+    Image|endswith:
+    - /cat
+    - /head
+    - /tail
+    - /less
+    - /more
+    - /cp
+    - /grep
+    - /egrep
+    - /awk
+    - /sed
+    - /strings
+    - /base64
+    - /xxd
+    - /od
+    - /tar
+    - /ed
+    - /vi
+    - /vim
+    - /nano
+  selection_file:
+    CommandLine|contains:
+    - /etc/shadow
+    - /etc/gshadow
+  condition: all of selection_*
+falsepositives:
+- Administrators inspecting account state by hand
+level: high

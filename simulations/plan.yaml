@@ -1,0 +1,453 @@
+# Detection lab simulation plan.
+#
+# Each technique lists one or more tests. `source: art` pulls the test from the
+# pinned Atomic Red Team checkout (vendor/art) by its auto_generated_guid;
+# `source: custom` pulls it from simulations/custom/<technique>.yaml, which uses
+# the same schema. `args` override the test's default input arguments.
+# `prereq` runs before the test (in its own, unscored audit session) and
+# `cleanup` replaces the test's own cleanup command.
+#
+# Several techniques have a second "variant" that does the same thing a
+# different way (for example reading /etc/shadow with shell builtins instead of
+# cat). Variants show where a rule keyed on a program name breaks.
+
+art_commit: a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6
+attack_version: "20.1"
+attack_stix_commit: a8db2f52eb933c9c99060c123e088b3326d3a607
+
+techniques:
+  # ---------------- Discovery ----------------
+  - technique: T1082
+    name: System Information Discovery
+    tactic: discovery
+    tests:
+      - id: T1082-os-info
+        source: art
+        guid: cccb070c-df86-4216-a5bc-9fb60c74e27c
+  - technique: T1087.001
+    name: "Account Discovery: Local Account"
+    tactic: discovery
+    tests:
+      - id: T1087.001-uid0
+        source: art
+        guid: c955a599-3653-4fe5-b631-f11c00eb0397
+  - technique: T1033
+    name: System Owner/User Discovery
+    tactic: discovery
+    tests:
+      - id: T1033-users-w-who
+        source: art
+        guid: 2a9b677d-a230-44f4-ad86-782df1ef108c
+  - technique: T1049
+    name: System Network Connections Discovery
+    tactic: discovery
+    tests:
+      - id: T1049-ss
+        source: art
+        guid: bcf05343-ef1d-4052-8a27-b00c9be42b9f
+  - technique: T1518.001
+    name: "Software Discovery: Security Software Discovery"
+    tactic: discovery
+    tests:
+      - id: T1518.001-ps-grep
+        source: art
+        guid: 23b91cd2-c99c-4002-9e41-317c63e024a2
+  - technique: T1046
+    name: Network Service Discovery
+    tactic: discovery
+    tests:
+      - id: T1046-devtcp-scan
+        source: custom
+        test: bash /dev/tcp port sweep
+
+  # ---------------- Credential Access ----------------
+  - technique: T1003.008
+    name: "OS Credential Dumping: /etc/passwd and /etc/shadow"
+    tactic: credential-access
+    tests:
+      - id: T1003.008-cat-shadow
+        source: art
+        guid: 3723ab77-c546-403c-8fb4-bb577033b235
+      - id: T1003.008-shell-builtins
+        source: art
+        guid: f5aa6543-6cb2-4fae-b9c2-b96e14721713
+        variant: true
+      - id: T1003.008-python-read
+        source: custom
+        test: read /etc/shadow from python, no child process
+        variant: true
+  - technique: T1552.004
+    name: "Unsecured Credentials: Private Keys"
+    tactic: credential-access
+    tests:
+      - id: T1552.004-find-keys
+        source: art
+        guid: 46959285-906d-40fa-9437-5a439accd878
+        args: {search_path: "/home /root"}
+      - id: T1552.004-copy-keys
+        source: art
+        guid: 7c247dc7-5128-4643-907b-73a76d9135c3
+        args: {search_path: "/home /root"}
+  - technique: T1552.003
+    name: "Unsecured Credentials: Bash History"
+    tactic: credential-access
+    tests:
+      - id: T1552.003-grep-history
+        source: art
+        guid: 3cfde62b-7c33-4b26-a61e-755d6131c8ce
+
+  # ---------------- Persistence ----------------
+  - technique: T1053.003
+    name: "Scheduled Task/Job: Cron"
+    tactic: persistence
+    tests:
+      - id: T1053.003-crontab
+        source: art
+        guid: 435057fb-74b1-410e-9403-d81baf194f75
+      - id: T1053.003-cron-d
+        source: art
+        guid: 078e69eb-d9fb-450e-b9d0-2e118217c846
+      - id: T1053.003-python-cron-d
+        source: custom
+        test: write /etc/cron.d entry from python
+        variant: true
+  - technique: T1136.001
+    name: "Create Account: Local Account"
+    tactic: persistence
+    tests:
+      - id: T1136.001-useradd
+        source: art
+        guid: 40d8eabd-e394-46f6-8785-b9bfa1d011d2
+  - technique: T1098.004
+    name: "Account Manipulation: SSH Authorized Keys"
+    tactic: persistence
+    tests:
+      - id: T1098.004-rewrite-keys
+        source: art
+        guid: 342cc723-127c-4d3a-8292-9c0c6b4ecadc
+  - technique: T1543.002
+    name: "Create or Modify System Process: Systemd Service"
+    tactic: persistence
+    tests:
+      - id: T1543.002-unit-file
+        source: art
+        guid: d9e4f24f-aa67-4c6e-bcbf-85622b697a7c
+  - technique: T1546.004
+    name: "Event Triggered Execution: Unix Shell Configuration Modification"
+    tactic: persistence
+    tests:
+      - id: T1546.004-bashrc
+        source: art
+        guid: 0a898315-4cfa-4007-bafe-33a4646d115f
+      - id: T1546.004-etc-profile
+        source: art
+        guid: 694b3cc8-6a78-4d35-9e74-0123d009e94b
+        cleanup: "sed -i '/Hello from Atomic Red Team T1546.004/d' /etc/profile"
+  - technique: T1037.004
+    name: "Boot or Logon Initialization Scripts: RC Scripts"
+    tactic: persistence
+    tests:
+      - id: T1037.004-rc-local
+        source: art
+        guid: 126f71af-e1c9-405c-94ef-26a47b16c102
+
+  - technique: T1053.002
+    name: "Scheduled Task/Job: At"
+    tactic: persistence
+    tests:
+      - id: T1053.002-at-job
+        source: art
+        guid: 7266d898-ac82-4ec0-97c7-436075d0d08e
+        cleanup: "for j in $(atq | cut -f1); do atrm $j; done"
+  - technique: T1547.006
+    name: "Boot or Logon Autostart Execution: Kernel Modules and Extensions"
+    tactic: persistence
+    tests:
+      - id: T1547.006-insmod-from-tmp
+        source: custom
+        test: insmod a module from /tmp
+        prereq: "printf 'not a real kernel module' > /tmp/lab_rootkit.ko"
+  - technique: T1098.007
+    name: "Account Manipulation: Additional Local or Domain Groups"
+    tactic: persistence
+    tests:
+      - id: T1098.007-usermod-sudo
+        source: custom
+        test: usermod -aG sudo
+
+  # ---------------- Privilege Escalation ----------------
+  - technique: T1548.001
+    name: "Abuse Elevation Control Mechanism: Setuid and Setgid"
+    tactic: privilege-escalation
+    tests:
+      - id: T1548.001-chmod-setuid
+        source: art
+        guid: 759055b3-3885-4582-a8ec-c00c9d64dd79
+      - id: T1548.001-setcap
+        source: art
+        guid: 1ac3272f-9bcf-443a-9888-4b1d3de785c1
+  - technique: T1548.003
+    name: "Abuse Elevation Control Mechanism: Sudo and Sudo Caching"
+    tactic: privilege-escalation
+    tests:
+      - id: T1548.003-tty-tickets
+        source: art
+        guid: 91a60b03-fb75-4d24-a42e-2eb8956e8de1
+  - technique: T1574.006
+    name: "Hijack Execution Flow: Dynamic Linker Hijacking"
+    tactic: stealth
+    tests:
+      - id: T1574.006-ld-so-preload
+        source: art
+        guid: 39cb0e67-dd0d-4b74-a74b-c072db7ae991
+        # an empty shared object: harmless if every process loads it
+        prereq: "gcc -shared -fPIC -x c /dev/null -o /tmp/T1574006.so"
+        cleanup: "rm -f /etc/ld.so.preload /tmp/T1574006.so"
+      - id: T1574.006-ld-preload-env
+        source: custom
+        test: LD_PRELOAD on one command
+        variant: true
+        prereq: "gcc -shared -fPIC -x c /dev/null -o /tmp/T1574006.so"
+
+  # ---------------- Stealth (ATT&CK v20 split the old Defense Evasion tactic
+  # into Stealth and Defense Impairment) ----------------
+  - technique: T1070.003
+    name: "Indicator Removal: Clear Command History"
+    tactic: stealth
+    tests:
+      - id: T1070.003-rm-history
+        source: art
+        guid: a934276e-2be5-4a36-93fd-98adbb5bd4fc
+        prereq: "printf 'ls\\n' > /root/.bash_history"
+      - id: T1070.003-ln-devnull
+        source: art
+        guid: 23d348f3-cc5c-4ba9-bd0a-ae09069f0914
+        prereq: "printf 'ls\\n' > /root/.bash_history"
+        cleanup: "rm -f /root/.bash_history"
+      - id: T1070.003-history-c
+        source: art
+        guid: 7e6721df-5f08-4370-9255-f06d8a77af4c
+        variant: true
+        # the Atomic says sh, but dash has no `history` builtin; bash runs it as intended
+        shell: bash
+  - technique: T1685.006
+    name: "Disable or Modify Tools: Clear Linux or Mac System Logs"
+    tactic: defense-impairment
+    tests:
+      - id: T1685.006-overwrite-wtmp
+        source: art
+        guid: d304b2dc-90b4-4465-a650-16ddd503f7b5
+        args: {log_path: /var/log/wtmp}
+        cleanup: ""
+      - id: T1685.006-truncate-btmp-lastlog
+        source: custom
+        test: truncate btmp and lastlog
+        variant: true
+  - technique: T1070.004
+    name: "Indicator Removal: File Deletion"
+    tactic: stealth
+    tests:
+      - id: T1070.004-shred
+        source: art
+        guid: 039b4b10-2900-404b-b67f-4b6d49aa6499
+  - technique: T1070.006
+    name: "Indicator Removal: Timestomp"
+    tactic: stealth
+    tests:
+      - id: T1070.006-touch-t
+        source: art
+        guid: 20ef1523-8758-4898-b5a2-d026cc3d2c52
+      - id: T1070.006-touch-reference
+        source: art
+        guid: 631ea661-d661-44b0-abdb-7a7f3fc08e50
+  - technique: T1140
+    name: Deobfuscate/Decode Files or Information
+    tactic: stealth
+    tests:
+      - id: T1140-base64-d
+        source: art
+        guid: b4f6a567-a27a-41e5-b8ef-ac4b4008bb7e
+  - technique: T1036.005
+    name: "Masquerading: Match Legitimate Resource Name or Location"
+    tactic: stealth
+    tests:
+      - id: T1036.005-dot-dot-dot-dir
+        source: art
+        guid: 812c3ab8-94b0-4698-a9bf-9420af23ce24
+  - technique: T1036.003
+    name: "Masquerading: Rename Legitimate Utilities"
+    tactic: stealth
+    tests:
+      - id: T1036.003-fake-crond
+        source: art
+        guid: a315bfff-7a98-403b-b442-2ea1b255e556
+  - technique: T1564.001
+    name: "Hide Artifacts: Hidden Files and Directories"
+    tactic: stealth
+    tests:
+      - id: T1564.001-hidden-dir
+        source: art
+        guid: 61a782e5-9a19-40b5-8ba4-69a4b9f3d7be
+  - technique: T1685.004
+    name: "Disable or Modify Tools: Disable or Modify Linux Audit System Log"
+    tactic: defense-impairment
+    tests:
+      - id: T1685.004-delete-all-rules
+        source: art
+        guid: 33a29ab1-cabb-407f-9448-269041bf2856
+        cleanup: "auditctl -R config/audit/lab.rules >/dev/null"
+      - id: T1685.004-disable-auditing
+        source: art
+        guid: 7906f0a6-b527-46ee-9026-6e81a9184e08
+      - id: T1685.004-remove-one-watch
+        source: custom
+        test: remove one audit watch
+        variant: true
+        cleanup: "auditctl -R config/audit/lab.rules >/dev/null"
+
+  - technique: T1685
+    name: Disable or Modify Tools
+    tactic: defense-impairment
+    tests:
+      - id: T1685-kill-auditd
+        source: custom
+        test: kill auditd
+  - technique: T1222.002
+    name: "File and Directory Permissions Modification: Linux and Mac File and Directory Permissions Modification"
+    tactic: defense-impairment
+    tests:
+      - id: T1222.002-chattr-remove-immutable
+        source: art
+        guid: e7469fe2-ad41-4382-8965-99b94dd3c13f
+        args: {file_to_modify: /var/tmp/lab-locked.conf}
+        prereq: "touch /var/tmp/lab-locked.conf && chattr +i /var/tmp/lab-locked.conf"
+        cleanup: "chattr -i /var/tmp/lab-locked.conf; rm -f /var/tmp/lab-locked.conf"
+
+  # ---------------- Execution ----------------
+  - technique: T1059.004
+    name: "Command and Scripting Interpreter: Unix Shell"
+    tactic: execution
+    tests:
+      - id: T1059.004-tmp-script
+        source: art
+        guid: 8cd1947b-4a54-41fb-b5ea-07d0ace04f81
+      - id: T1059.004-awk-shell
+        source: art
+        guid: ee72b37d-b8f5-46a5-a9e7-0ff50035ffd5
+      - id: T1059.004-base64-to-bash
+        source: art
+        guid: 5bec4cc8-f41e-437b-b417-33ff60acf9af
+  - technique: T1059.006
+    name: "Command and Scripting Interpreter: Python"
+    tactic: execution
+    tests:
+      - id: T1059.006-pty-spawn
+        source: art
+        guid: 161d694c-b543-4434-85c3-c3a433e33792
+        # the spawned shell waits for a keyboard that never comes; stop it after 10 s
+        timeout: 10
+
+  - technique: T1003.007
+    name: "OS Credential Dumping: Proc Filesystem"
+    tactic: credential-access
+    tests:
+      - id: T1003.007-dd-proc-mem
+        source: art
+        guid: 7e91138a-8e74-456d-a007-973d67a0bb80
+        # its target process sleeps 30 s in the background
+        timeout: 45
+      - id: T1003.007-python-script
+        source: custom
+        test: python script scans /proc/PID/mem
+        variant: true
+        prereq: "cp #{lab_root}/simulations/payloads/proc_mem_scan.py /tmp/update_check.py; (python3 -c \"import time; s='LAB-SECRET-'+'TOKEN'; time.sleep(25)\" lab-secret-holder >/dev/null 2>&1 & echo $! > /tmp/lab-secret.pid)"
+  - technique: T1552.001
+    name: "Unsecured Credentials: Credentials In Files"
+    tactic: credential-access
+    tests:
+      - id: T1552.001-grep-passwords
+        source: art
+        guid: bd4cf0d1-7646-474e-8610-78ccf5a097c4
+        args: {file_path: /home/labvictim}
+  - technique: T1110.001
+    name: "Brute Force: Password Guessing"
+    tactic: credential-access
+    tests:
+      - id: T1110.001-ssh-guessing
+        source: custom
+        test: guess 8 common passwords over ssh
+
+  # ---------------- Lateral Movement ----------------
+  - technique: T1021.004
+    name: "Remote Services: SSH"
+    tactic: lateral-movement
+    tests:
+      - id: T1021.004-ssh-stolen-key
+        source: custom
+        test: ssh with a stolen key and run commands
+
+  # ---------------- Collection / C2 / Exfiltration / Impact ----------------
+  - technique: T1560.001
+    name: "Archive Collected Data: Archive via Utility"
+    tactic: collection
+    tests:
+      - id: T1560.001-tar-home
+        source: art
+        guid: 7af2b51e-ad1c-498c-aca8-d3290c19535a
+        args: {input_file_folder: /home/labvictim, output_file: /tmp/data.tar.gz}
+  - technique: T1105
+    name: Ingress Tool Transfer
+    tactic: command-and-control
+    tests:
+      - id: T1105-curl-download-run
+        source: custom
+        test: curl download to /tmp and run
+      - id: T1105-python-download
+        source: custom
+        test: python urllib download, no curl
+        variant: true
+  - technique: T1095
+    name: Non-Application Layer Protocol
+    tactic: command-and-control
+    tests:
+      - id: T1095-bash-devtcp-revshell
+        source: custom
+        test: bash /dev/tcp reverse shell
+        prereq: "(printf 'id\\nexit\\n' | timeout 15 nc -l 127.0.0.1 9001 >/dev/null 2>&1 &) ; sleep 0.5"
+      - id: T1095-mkfifo-nc-revshell
+        source: custom
+        test: mkfifo and netcat reverse shell
+        prereq: "(printf 'id\\nexit\\n' | timeout 15 nc -l 127.0.0.1 9002 >/dev/null 2>&1 &) ; sleep 0.5"
+      - id: T1095-python-revshell
+        source: custom
+        test: python socket reverse shell
+        variant: true
+        prereq: "(printf 'id\\nexit\\n' | timeout 15 nc -l 127.0.0.1 9003 >/dev/null 2>&1 &) ; sleep 0.5"
+  - technique: T1048.003
+    name: "Exfiltration Over Alternative Protocol: Unencrypted Non-C2 Protocol"
+    tactic: exfiltration
+    tests:
+      - id: T1048.003-curl-post
+        source: custom
+        test: curl POST of /etc/passwd over plain HTTP
+  - technique: T1496.001
+    name: "Resource Hijacking: Compute Hijacking"
+    tactic: impact
+    tests:
+      - id: T1496.001-xmrig-beacon
+        source: custom
+        test: miner-named binary talks to a pool port
+        prereq: "(timeout 15 nc -l 127.0.0.1 3333 >/dev/null 2>&1 &) ; sleep 0.5"
+      - id: T1496.001-renamed-miner
+        source: custom
+        test: miner renamed as a kernel thread
+        variant: true
+        prereq: "(timeout 15 nc -l 127.0.0.1 3333 >/dev/null 2>&1 &) ; sleep 0.5"
+  - technique: T1485
+    name: Data Destruction
+    tactic: impact
+    tests:
+      - id: T1485-dd-overwrite
+        source: art
+        guid: 38deee99-fd65-4031-bec8-bfa4f9f26146
+        args: {file_to_overwrite: /var/log/lab-victim.log}

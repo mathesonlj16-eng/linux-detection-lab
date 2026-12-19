@@ -1,0 +1,22 @@
+title: Search for UID 0 Accounts
+id: c1a01005-3fc9-5bca-bc75-c45a36f9c6bc
+status: experimental
+description: A search of /etc/passwd for accounts with UID or GID 0.
+references:
+- https://attack.mitre.org/techniques/T1087/001/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.discovery
+- attack.t1087.001
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    CommandLine|contains: /etc/passwd
+    CommandLine|re: :0:|\$3\s*==\s*0
+  condition: selection
+falsepositives:
+- Compliance scripts
+level: medium

@@ -1,0 +1,38 @@
+title: Search for SSH or TLS Private Keys
+id: 3569b9eb-2ea7-5a4e-94d6-d8e348be7f50
+status: experimental
+description: find or locate used to hunt for private key files by name, as credential harvesters and post-exploitation
+  scripts do.
+references:
+- https://attack.mitre.org/techniques/T1552/004/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.credential-access
+- attack.t1552.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_tool:
+    Image|endswith:
+    - /find
+    - /locate
+    - /mlocate
+    - /plocate
+  selection_name:
+    CommandLine|contains:
+    - id_rsa
+    - id_dsa
+    - id_ecdsa
+    - id_ed25519
+    - .pem
+    - .key
+    - .gnupg
+    - .ppk
+  selection_glob:
+    CommandLine|re: -i?name\s+['\"]?(id_|\*\.(pem|key|ppk))
+  condition: selection_tool and (selection_name or selection_glob)
+falsepositives:
+- Administrators auditing where keys are stored
+level: medium

@@ -1,0 +1,38 @@
+title: RC Boot Script Written
+id: 657163c5-2bcf-57d5-b3fc-4692e60edc72
+status: experimental
+description: /etc/rc.local, /etc/rc.common or an /etc/init.d script was created or changed.
+references:
+- https://attack.mitre.org/techniques/T1037/004/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.persistence
+- attack.t1037.004
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection:
+  - TargetFilename:
+    - /etc/rc.local
+    - /etc/rc.common
+  - TargetFilename|startswith: /etc/init.d/
+  selection_op:
+    Operation:
+    - create
+    - write
+    - truncate
+    - append
+    - rename_to
+    - link
+    - chmod
+  filter_pkg:
+    Image|endswith:
+    - /dpkg
+    - /apt
+    - /rpm
+  condition: selection and selection_op and not filter_pkg
+falsepositives:
+- Legacy boot customisation on older systems
+level: high

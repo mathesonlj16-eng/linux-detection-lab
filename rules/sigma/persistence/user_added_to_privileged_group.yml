@@ -1,0 +1,31 @@
+title: Account Added to a Privileged Group
+id: b90b0ecc-eb2a-5855-8ca6-95ad649949a7
+status: experimental
+description: usermod, gpasswd or adduser putting an account in sudo, wheel, adm, root, docker, lxd or disk, each
+  of which is effectively root.
+references:
+- https://attack.mitre.org/techniques/T1098/007/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.persistence
+- attack.t1098.007
+- attack.privilege-escalation
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_tool:
+    Image|endswith:
+    - /usermod
+    - /gpasswd
+    - /adduser
+    - /addgroup
+  selection_group:
+    CommandLine|re: (\s|,)(sudo|wheel|adm|root|docker|lxd|disk|shadow)(\s|,|$)
+  filter_remove:
+    CommandLine|re: \s-d\s|--delete
+  condition: all of selection_* and not filter_remove
+falsepositives:
+- Onboarding a new administrator
+level: high

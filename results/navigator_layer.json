@@ -1,0 +1,859 @@
+{
+  "name": "Linux detection lab coverage",
+  "versions": {
+    "attack": "20",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "auditd + Sigma detection coverage against Atomic Red Team simulations, run 2026-12-19. Score = % of tests for the technique that raised an alert.",
+  "filters": {
+    "platforms": [
+      "Linux"
+    ]
+  },
+  "sorting": 0,
+  "layout": {
+    "layout": "side",
+    "showID": true,
+    "showName": true,
+    "expandedSubtechniques": "annotated"
+  },
+  "hideDisabled": false,
+  "techniques": [
+    {
+      "techniqueID": "T1082",
+      "tactic": "discovery",
+      "color": "#dc3c3d",
+      "score": 0,
+      "comment": "T1082-os-info: Missed",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Missed"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1087.001",
+      "tactic": "discovery",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1087.001-uid0: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1033",
+      "tactic": "discovery",
+      "color": "#dc3c3d",
+      "score": 0,
+      "comment": "T1033-users-w-who: Missed",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Missed"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1049",
+      "tactic": "discovery",
+      "color": "#dc3c3d",
+      "score": 0,
+      "comment": "T1049-ss: Missed",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Missed"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1518.001",
+      "tactic": "discovery",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1518.001-ps-grep: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1046",
+      "tactic": "discovery",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1046-devtcp-scan: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1003.008",
+      "tactic": "credential-access",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1003.008-cat-shadow: Detected; T1003.008-shell-builtins: Detected; T1003.008-python-read: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1552.004",
+      "tactic": "credential-access",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1552.004-find-keys: Detected; T1552.004-copy-keys: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1552.003",
+      "tactic": "credential-access",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1552.003-grep-history: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1053.003",
+      "tactic": "persistence",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1053.003-crontab: Detected; T1053.003-cron-d: Detected; T1053.003-python-cron-d: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1136.001",
+      "tactic": "persistence",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1136.001-useradd: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.004",
+      "tactic": "persistence",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1098.004-rewrite-keys: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1543.002",
+      "tactic": "persistence",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1543.002-unit-file: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1546.004",
+      "tactic": "persistence",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1546.004-bashrc: Detected; T1546.004-etc-profile: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1037.004",
+      "tactic": "persistence",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1037.004-rc-local: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1053.002",
+      "tactic": "persistence",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1053.002-at-job: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1547.006",
+      "tactic": "persistence",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1547.006-insmod-from-tmp: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.007",
+      "tactic": "persistence",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1098.007-usermod-sudo: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1548.001",
+      "tactic": "privilege-escalation",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1548.001-chmod-setuid: Detected; T1548.001-setcap: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1548.003",
+      "tactic": "privilege-escalation",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1548.003-tty-tickets: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1574.006",
+      "tactic": "stealth",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1574.006-ld-so-preload: Detected; T1574.006-ld-preload-env: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1070.003",
+      "tactic": "stealth",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1070.003-rm-history: Detected; T1070.003-ln-devnull: Detected; T1070.003-history-c: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1685.006",
+      "tactic": "defense-impairment",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1685.006-overwrite-wtmp: Detected; T1685.006-truncate-btmp-lastlog: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1070.004",
+      "tactic": "stealth",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1070.004-shred: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1070.006",
+      "tactic": "stealth",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1070.006-touch-t: Detected; T1070.006-touch-reference: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1140",
+      "tactic": "stealth",
+      "color": "#f18a59",
+      "score": 0,
+      "comment": "T1140-base64-d: Hunting only",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Hunting only"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1036.005",
+      "tactic": "stealth",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1036.005-dot-dot-dot-dir: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1036.003",
+      "tactic": "stealth",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1036.003-fake-crond: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1564.001",
+      "tactic": "stealth",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1564.001-hidden-dir: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1685.004",
+      "tactic": "defense-impairment",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1685.004-delete-all-rules: Detected; T1685.004-disable-auditing: Detected; T1685.004-remove-one-watch: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1685",
+      "tactic": "defense-impairment",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1685-kill-auditd: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1222.002",
+      "tactic": "defense-impairment",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1222.002-chattr-remove-immutable: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1059.004",
+      "tactic": "execution",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1059.004-tmp-script: Detected; T1059.004-awk-shell: Detected; T1059.004-base64-to-bash: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1059.006",
+      "tactic": "execution",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1059.006-pty-spawn: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1003.007",
+      "tactic": "credential-access",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1003.007-dd-proc-mem: Detected; T1003.007-python-script: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1552.001",
+      "tactic": "credential-access",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1552.001-grep-passwords: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110.001",
+      "tactic": "credential-access",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1110.001-ssh-guessing: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1021.004",
+      "tactic": "lateral-movement",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1021.004-ssh-stolen-key: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1560.001",
+      "tactic": "collection",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1560.001-tar-home: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1105",
+      "tactic": "command-and-control",
+      "color": "#fbb315",
+      "score": 50,
+      "comment": "T1105-curl-download-run: Detected; T1105-python-download: Detected (other technique)",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Partial"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1095",
+      "tactic": "command-and-control",
+      "color": "#fbb315",
+      "score": 67,
+      "comment": "T1095-bash-devtcp-revshell: Detected; T1095-mkfifo-nc-revshell: Detected; T1095-python-revshell: Detected (other technique)",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Partial"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1048.003",
+      "tactic": "exfiltration",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1048.003-curl-post: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1496.001",
+      "tactic": "impact",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1496.001-xmrig-beacon: Detected; T1496.001-renamed-miner: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1485",
+      "tactic": "impact",
+      "color": "#0aac23",
+      "score": 100,
+      "comment": "T1485-dd-overwrite: Detected",
+      "enabled": true,
+      "metadata": [
+        {
+          "name": "status",
+          "value": "Caught"
+        }
+      ],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1003",
+      "tactic": "credential-access",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1021",
+      "tactic": "lateral-movement",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1036",
+      "tactic": "stealth",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1037",
+      "tactic": "persistence",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1048",
+      "tactic": "exfiltration",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1053",
+      "tactic": "persistence",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059",
+      "tactic": "execution",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1070",
+      "tactic": "stealth",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1087",
+      "tactic": "discovery",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1098",
+      "tactic": "persistence",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1110",
+      "tactic": "credential-access",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1136",
+      "tactic": "persistence",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1222",
+      "tactic": "defense-impairment",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1496",
+      "tactic": "impact",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1518",
+      "tactic": "discovery",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1543",
+      "tactic": "persistence",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1546",
+      "tactic": "persistence",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1547",
+      "tactic": "persistence",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1548",
+      "tactic": "privilege-escalation",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1552",
+      "tactic": "credential-access",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1560",
+      "tactic": "collection",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1564",
+      "tactic": "stealth",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1574",
+      "tactic": "stealth",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1685",
+      "tactic": "defense-impairment",
+      "showSubtechniques": true,
+      "enabled": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#dc3c3d",
+      "#fbb315",
+      "#0aac23"
+    ],
+    "minValue": 0,
+    "maxValue": 100
+  },
+  "legendItems": [
+    {
+      "label": "Caught",
+      "color": "#0aac23"
+    },
+    {
+      "label": "Partial",
+      "color": "#fbb315"
+    },
+    {
+      "label": "Hunting only",
+      "color": "#f18a59"
+    },
+    {
+      "label": "Missed",
+      "color": "#dc3c3d"
+    }
+  ],
+  "showTacticRowBackground": false,
+  "selectTechniquesAcrossTactics": true,
+  "selectSubtechniquesWithParent": false
+}

@@ -1,0 +1,22 @@
+title: auditctl Used to Delete Rules or Disable Auditing
+id: 0582c763-d917-51aa-87aa-cc8b07741379
+status: experimental
+description: auditctl run with -D (delete all), -W (remove a watch), -d (delete a rule) or -e 0 (disable).
+references:
+- https://attack.mitre.org/techniques/T1685/004/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.defense-impairment
+- attack.t1685.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: /auditctl
+    CommandLine|re: \s-(D|W|d)\b|\s-e\s*0
+  condition: selection
+falsepositives:
+- Planned audit policy changes
+level: high

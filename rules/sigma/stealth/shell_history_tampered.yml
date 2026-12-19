@@ -1,0 +1,29 @@
+title: Shell History File Deleted, Truncated or Linked Away
+id: 920d77fe-5c1d-5560-aee2-e79796918f07
+status: experimental
+description: root's shell history was deleted, truncated, or replaced (for example by a symlink to /dev/null).
+references:
+- https://attack.mitre.org/techniques/T1070/003/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.stealth
+- attack.t1070.003
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection:
+    TargetFilename|endswith:
+    - /.bash_history
+    - /.zsh_history
+    - /.sh_history
+    Operation:
+    - delete
+    - truncate
+    - rename_to
+    - link
+  condition: selection
+falsepositives:
+- A user deliberately clearing their own history
+level: high

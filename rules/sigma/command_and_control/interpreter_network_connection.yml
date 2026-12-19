@@ -1,0 +1,23 @@
+title: Script Interpreter Opened a Network Connection
+id: 0bb18a9a-87d4-5f23-9fe9-79542b6da0db
+status: experimental
+description: 'python, perl, ruby, php or a shell itself (bash /dev/tcp) connected out. Context for hunting: package
+  managers and many tools do this legitimately.'
+references:
+- https://attack.mitre.org/techniques/T1105/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.command-and-control
+- attack.t1105
+- attack.t1059
+logsource:
+  product: linux
+  category: network_connection
+detection:
+  selection:
+    Image|re: /(python[0-9.]*|perl|ruby|php[0-9.]*|bash|sh|dash|lua)$
+  condition: selection
+falsepositives:
+- pip, scripts calling APIs
+level: low

@@ -1,0 +1,21 @@
+title: Local Account Created
+id: ecc87722-1d4e-515f-9801-88f1f19808a9
+status: experimental
+description: The shadow utilities reported a new local account (auditd ADD_USER record).
+references:
+- https://attack.mitre.org/techniques/T1136/001/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.persistence
+- attack.t1136.001
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    type: ADD_USER
+  condition: selection
+falsepositives:
+- Provisioning by administrators or configuration management
+level: medium

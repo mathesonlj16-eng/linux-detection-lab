@@ -1,0 +1,44 @@
+title: Security Tool Enumeration
+id: 630ba2ba-859b-5750-8d27-547a3990ecab
+status: experimental
+description: A process listing or search for the names of EDR and log shipping agents, done to see what is watching
+  before acting.
+references:
+- https://attack.mitre.org/techniques/T1518/001/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.discovery
+- attack.t1518.001
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_tool:
+    Image|endswith:
+    - /grep
+    - /egrep
+    - /pgrep
+    - /pidof
+    - /ps
+    - /systemctl
+  selection_names:
+    CommandLine|contains:
+    - falcon
+    - auditbeat
+    - osqueryd
+    - wazuh
+    - filebeat
+    - packetbeat
+    - cbagent
+    - sysmon
+    - falco
+    - auditd
+    - sentinel
+    - crowdstrike
+    - elastic-agent
+    - td-agent
+  condition: all of selection_*
+falsepositives:
+- Administrators checking agent health
+level: medium

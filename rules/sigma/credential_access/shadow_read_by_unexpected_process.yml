@@ -1,0 +1,44 @@
+title: Shadow File Read by Unexpected Process
+id: c33297f1-3d61-5d9c-9219-92ed9150a33c
+status: experimental
+description: A process outside the normal authentication stack opened /etc/shadow or /etc/gshadow for reading. Keyed
+  on the file, not the program, so it still fires when the read happens inside an interpreter or through shell builtins.
+references:
+- https://attack.mitre.org/techniques/T1003/008/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.credential-access
+- attack.t1003.008
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection:
+    TargetFilename:
+    - /etc/shadow
+    - /etc/gshadow
+    Operation: read
+  filter_auth_stack:
+    Image|endswith:
+    - /unix_chkpwd
+    - /passwd
+    - /sshd
+    - /sudo
+    - /su
+    - /login
+    - /useradd
+    - /usermod
+    - /userdel
+    - /chpasswd
+    - /chage
+    - /groupadd
+    - /gpasswd
+    - /pwck
+    - /grpck
+    - /cron
+    - /systemd-logind
+  condition: selection and not filter_auth_stack
+falsepositives:
+- Backup agents and configuration management that copy /etc wholesale
+level: high

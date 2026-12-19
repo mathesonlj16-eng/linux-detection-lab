@@ -1,0 +1,12 @@
+attack_technique: T1547.006
+display_name: Kernel module load attempt (lab custom)
+atomic_tests:
+- name: insmod a module from /tmp
+  description: Tries to load a kernel module from /tmp. The file is not a real module, so the kernel refuses it, but the attempt is the same syscall a rootkit loader makes.
+  supported_platforms: [linux]
+  executor:
+    name: sh
+    command: |
+      insmod /tmp/lab_rootkit.ko
+      exit 0
+    cleanup_command: rm -f /tmp/lab_rootkit.ko

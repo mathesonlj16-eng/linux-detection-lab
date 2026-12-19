@@ -1,0 +1,22 @@
+title: File Timestamps Set to Explicit Values
+id: 2144bafd-19c5-5ed4-b357-8823b5f191d9
+status: experimental
+description: utimensat/utimes called with explicit times instead of "now", whatever tool made the call.
+references:
+- https://attack.mitre.org/techniques/T1070/006/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.stealth
+- attack.t1070.006
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection:
+    Operation: set_time
+    ExplicitTimes: 'true'
+  condition: selection
+falsepositives:
+- cp -p, tar, rsync and package managers preserve timestamps this way
+level: low

@@ -1,0 +1,27 @@
+title: Setuid or Setgid Bit Set
+id: c8a1f778-562e-598d-8a89-61eb319cf121
+status: experimental
+description: chmod set the setuid or setgid bit on a file (mode read from the syscall, so any tool or numeric/symbolic
+  form is caught).
+references:
+- https://attack.mitre.org/techniques/T1548/001/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.privilege-escalation
+- attack.t1548.001
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection:
+    Operation: chmod
+    NewMode|re: ^[24-7][0-7]{3}$
+  filter_pkg:
+    Image|endswith:
+    - /dpkg
+    - /rpm
+  condition: selection and not filter_pkg
+falsepositives:
+- Package installs of setuid helpers
+level: high

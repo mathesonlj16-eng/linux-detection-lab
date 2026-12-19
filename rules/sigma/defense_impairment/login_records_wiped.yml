@@ -1,0 +1,40 @@
+title: Login Records Modified Outside the Login Stack
+id: bd80f3fe-6dee-5cfb-9bcf-70b25fc8aced
+status: experimental
+description: wtmp, btmp or lastlog were written by something other than the programs that record logins.
+references:
+- https://attack.mitre.org/techniques/T1685/006/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.defense-impairment
+- attack.t1685.006
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection:
+    TargetFilename:
+    - /var/log/wtmp
+    - /var/log/btmp
+    - /var/log/lastlog
+    Operation:
+    - write
+    - truncate
+    - delete
+    - rename_to
+  filter_login:
+    Image|endswith:
+    - /sshd
+    - /login
+    - /agetty
+    - /systemd-logind
+    - /utempter
+    - /lastlog
+    - /logrotate
+    - /su
+    - /sudo
+  condition: selection and not filter_login
+falsepositives:
+- logrotate variants not covered by the filter
+level: high

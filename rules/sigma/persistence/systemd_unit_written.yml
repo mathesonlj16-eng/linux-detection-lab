@@ -1,0 +1,44 @@
+title: Systemd Unit File Written
+id: ef408805-25fe-5d92-9948-c67e28b1d239
+status: experimental
+description: A .service or .timer unit was created or changed in a system or user unit directory.
+references:
+- https://attack.mitre.org/techniques/T1543/002/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.persistence
+- attack.t1543.002
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection_path:
+    TargetFilename|startswith:
+    - /etc/systemd/system/
+    - /usr/lib/systemd/system/
+    - /lib/systemd/system/
+  selection_ext:
+    TargetFilename|endswith:
+    - .service
+    - .timer
+  selection_op:
+    Operation:
+    - create
+    - write
+    - truncate
+    - append
+    - rename_to
+    - link
+  filter_pkg:
+    Image|endswith:
+    - /dpkg
+    - /apt
+    - /rpm
+    - /dnf
+    - /yum
+    - /systemctl
+  condition: all of selection_* and not filter_pkg
+falsepositives:
+- Package installs; administrators deploying services
+level: medium

@@ -1,0 +1,28 @@
+title: Dynamic Linker Preload File Written
+id: ec8b78db-000c-503c-bdca-00a90e7ef434
+status: experimental
+description: /etc/ld.so.preload was created or changed, forcing a library into every dynamically linked process.
+references:
+- https://attack.mitre.org/techniques/T1574/006/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.stealth
+- attack.t1574.006
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection:
+    TargetFilename: /etc/ld.so.preload
+    Operation:
+    - create
+    - write
+    - truncate
+    - append
+    - rename_to
+    - link
+  condition: selection
+falsepositives:
+- Almost none on servers; some memory debuggers
+level: critical

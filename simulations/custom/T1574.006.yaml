@@ -1,0 +1,11 @@
+attack_technique: T1574.006
+display_name: LD_PRELOAD environment variable (lab custom)
+atomic_tests:
+- name: LD_PRELOAD on one command
+  description: Preloads a shared object into a single command through the environment, without touching /etc/ld.so.preload.
+  supported_platforms: [linux]
+  executor:
+    name: sh
+    command: |
+      LD_PRELOAD=/tmp/T1574006.so /bin/ls /tmp >/dev/null
+    cleanup_command: rm -f /tmp/T1574006.so

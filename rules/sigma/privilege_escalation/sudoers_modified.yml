@@ -1,0 +1,34 @@
+title: Sudoers Modified
+id: 197ac3d8-45d9-5c02-b3f1-5dee8482e677
+status: experimental
+description: /etc/sudoers or a file in /etc/sudoers.d was written.
+references:
+- https://attack.mitre.org/techniques/T1548/003/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.privilege-escalation
+- attack.t1548.003
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection:
+  - TargetFilename: /etc/sudoers
+  - TargetFilename|startswith: /etc/sudoers.d/
+  selection_op:
+    Operation:
+    - create
+    - write
+    - truncate
+    - append
+    - rename_to
+    - link
+  filter_pkg:
+    Image|endswith:
+    - /dpkg
+    - /apt
+  condition: selection and selection_op and not filter_pkg
+falsepositives:
+- Administrators editing sudo policy with visudo
+level: high

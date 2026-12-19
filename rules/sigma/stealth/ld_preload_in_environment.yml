@@ -1,0 +1,25 @@
+title: LD_PRELOAD or LD_AUDIT Pointing Outside System Library Folders (eBPF)
+id: 4c3054ae-f341-5051-9027-358e3f60c2e8
+status: experimental
+description: The eBPF sensor saw a program started with LD_PRELOAD or LD_AUDIT naming a library outside the root-owned
+  system library folders (for example /tmp or a home directory), forcing it into the program. auditd cannot see
+  environment variables at all.
+references:
+- https://attack.mitre.org/techniques/T1574/006/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.stealth
+- attack.t1574.006
+logsource:
+  product: linux
+  service: ebpf
+detection:
+  selection:
+    Kind: exec_env
+  filter_system_libs:
+    Detail|re: ^LD_(PRELOAD|AUDIT)=[:\s]*(/usr/(local/)?lib(64)?/|/lib(64)?/)[^:\s]*([:\s]+(/usr/(local/)?lib(64)?/|/lib(64)?/)[^:\s]*)*[:\s]*$
+  condition: selection and not filter_system_libs
+falsepositives:
+- Developers testing their own libraries from a build folder
+level: high

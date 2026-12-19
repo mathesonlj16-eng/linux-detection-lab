@@ -1,0 +1,26 @@
+title: SSH Session Opened
+id: f72cb50e-81c4-59c0-93f2-5109f5a9a7c2
+status: experimental
+description: 'sshd opened a PAM session for a user (USER_START), which happens for interactive logins and for remote
+  commands alike. Context for hunting: compare against the hosts and accounts that normally log in here.'
+references:
+- https://attack.mitre.org/techniques/T1021/004/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.lateral-movement
+- attack.t1021.004
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    type:
+    - USER_START
+    - USER_LOGIN
+    exe|endswith: /sshd
+    res: success
+  condition: selection
+falsepositives:
+- Every legitimate SSH login
+level: low

@@ -1,0 +1,23 @@
+title: Audit Rules Removed
+id: b0eb7c00-3454-5312-b08a-f3323e625ded
+status: experimental
+description: The kernel reported audit rules being removed (CONFIG_CHANGE op=remove_rule). Attackers do this to
+  blind the sensor.
+references:
+- https://attack.mitre.org/techniques/T1685/004/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.defense-impairment
+- attack.t1685.004
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    type: CONFIG_CHANGE
+    op: remove_rule
+  condition: selection
+falsepositives:
+- Planned audit policy reloads by configuration management
+level: high

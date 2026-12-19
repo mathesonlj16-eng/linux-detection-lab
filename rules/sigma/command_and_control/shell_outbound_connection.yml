@@ -1,0 +1,29 @@
+title: Shell Process Opened a TCP Connection
+id: 81883a7d-3145-5acf-a51a-ea759bad4c04
+status: experimental
+description: A shell binary itself (bash, sh, dash, zsh) made an outbound TCP connection that did not fail. Shells
+  do not normally talk to the network; when they do it is usually /dev/tcp in a reverse shell or beacon.
+references:
+- https://attack.mitre.org/techniques/T1095/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.command-and-control
+- attack.t1095
+logsource:
+  product: linux
+  category: network_connection
+detection:
+  selection:
+    Image|endswith:
+    - /bash
+    - /sh
+    - /dash
+    - /zsh
+    Success:
+    - 'yes'
+    - in_progress
+  condition: selection
+falsepositives:
+- Scripts that use /dev/tcp for health checks
+level: high

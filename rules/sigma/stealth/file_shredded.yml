@@ -1,0 +1,21 @@
+title: File Securely Deleted with shred
+id: 880a33a0-7795-5024-9034-267c0c918dcf
+status: experimental
+description: shred overwrote a file, which defeats file recovery and is uncommon on servers.
+references:
+- https://attack.mitre.org/techniques/T1070/004/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.stealth
+- attack.t1070.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: /shred
+  condition: selection
+falsepositives:
+- Decommissioning scripts
+level: medium

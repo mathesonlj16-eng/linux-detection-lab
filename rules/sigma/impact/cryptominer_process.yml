@@ -1,0 +1,29 @@
+title: Cryptominer Process
+id: d2b9ebb4-f4a0-5cdd-8d45-a58be1009d4f
+status: experimental
+description: A process named like a known miner (xmrig, minerd, cpuminer...) or a command line with Stratum pool
+  settings.
+references:
+- https://attack.mitre.org/techniques/T1496/001/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.impact
+- attack.t1496.001
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_name:
+    Image|re: /(xmrig|xmr-stak|minerd|cpuminer\S*|ccminer|t-rex|nbminer|lolminer|phoenixminer|kdevtmpfsi|kinsing)$
+  selection_args:
+    CommandLine|contains:
+    - stratum+tcp://
+    - stratum+ssl://
+    - --donate-level
+    - cryptonight
+    - --coin=monero
+  condition: 1 of selection_*
+falsepositives:
+- Authorised mining (rare on servers)
+level: high

@@ -1,0 +1,27 @@
+title: File Overwritten with dd from /dev/zero or /dev/urandom
+id: 1745a0ba-2714-579c-9743-8b04f90bc74d
+status: experimental
+description: dd writing zeros or random data over a target, used to destroy files or logs.
+references:
+- https://attack.mitre.org/techniques/T1485/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.impact
+- attack.t1485
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: /dd
+    CommandLine|contains:
+    - if=/dev/zero
+    - if=/dev/urandom
+    - if=/dev/random
+  filter_null:
+    CommandLine|contains: of=/dev/null
+  condition: selection and not filter_null
+falsepositives:
+- Disk wiping during decommissioning; creating swap files
+level: high

@@ -1,0 +1,22 @@
+title: Process Memory Read Through /proc
+id: 46356012-6c80-5fc1-8cca-16e79745fb0d
+status: experimental
+description: A command line names /proc/<pid>/mem, the way memory scrapers (MimiPenguin and similar) pull secrets
+  out of running processes.
+references:
+- https://attack.mitre.org/techniques/T1003/007/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.credential-access
+- attack.t1003.007
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    CommandLine|re: /proc/[^/\s]+/mem\b
+  condition: selection
+falsepositives:
+- Debuggers and memory forensics tools
+level: high

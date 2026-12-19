@@ -1,0 +1,11 @@
+attack_technique: T1003.008
+display_name: /etc/shadow access (lab custom)
+atomic_tests:
+- name: read /etc/shadow from python, no child process
+  description: Reads /etc/shadow inside an interpreter, so no cat/grep process is ever created.
+  supported_platforms: [linux]
+  executor:
+    name: sh
+    command: |
+      python3 -c "d=open('/etc/shadow').read(); open('/tmp/T1003.008-py.txt','w').write(d)"
+    cleanup_command: rm -f /tmp/T1003.008-py.txt

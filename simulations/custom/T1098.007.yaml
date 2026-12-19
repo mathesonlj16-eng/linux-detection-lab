@@ -1,0 +1,11 @@
+attack_technique: T1098.007
+display_name: Add an account to a privileged group (lab custom)
+atomic_tests:
+- name: usermod -aG sudo
+  description: Adds the lab account to the sudo group, giving it full root through sudo.
+  supported_platforms: [linux]
+  executor:
+    name: sh
+    command: |
+      usermod -aG sudo labops
+    cleanup_command: gpasswd -d labops sudo

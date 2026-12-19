@@ -1,0 +1,21 @@
+title: Account Added to a Group (shadow utilities)
+id: 0e366b5b-9810-5091-bbbb-696b781654e5
+status: experimental
+description: The shadow utilities reported adding an account to a group (auditd "adding user to group").
+references:
+- https://attack.mitre.org/techniques/T1098/007/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.persistence
+- attack.t1098.007
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    op|contains: adding user to group
+  condition: selection
+falsepositives:
+- Routine group administration
+level: low

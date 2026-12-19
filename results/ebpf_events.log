@@ -1,0 +1,57 @@
+ERROR: Unknown error -1: couldn't set RLIMIT_MEMLOCK for bpftrace. If your program is not loading, you can try "ulimit -l 8192" to fix the problem
+Attaching 8 probes...
+READY
+EVT	1797640462.383594	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640464.386783	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640466.587420	open_mem_path	5239	5238	428	0	ps	/proc/meminfo
+EVT	1797640468.392166	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640472.397651	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640474.400786	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640478.406107	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640486.416200	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640488.419769	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640490.422891	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640491.771584	exec_env	5715	5714	480	0	sh	LD_PRELOAD=/tmp/T1574006.so	/bin/ls
+EVT	1797640492.426062	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640494.842915	bash_clear_history	5726	5159	487	0	bash	history -c
+EVT	1797640500.436288	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640502.439364	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640518.457710	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640520.460898	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640522.463673	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640524.466834	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640526.471588	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640536.032680	open_mem_path	5976	5958	525	0	dd	/proc/5960/mem
+EVT	1797640536.484364	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640567.077072	open_mem_path	5987	5985	528	0	python3	/proc/5985/mem
+EVT	1797640568.756347	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640570.759477	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640572.763292	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640576.768828	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640580.774313	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640582.777825	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640586.783283	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640588.784259	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640592.789640	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640596.795052	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640597.392773	exec_env	6045	6044	535	0	tar	LD_PRELOAD=/usr/local/lib/links-stay-inside.so	/usr/bin/tar
+EVT	1797640597.392818	exec_env	6045	6044	535	0	tar	LD_PRELOAD=/usr/local/lib/links-stay-inside.so	/usr/bin/tar
+EVT	1797640598.413911	exec_env	6051	6050	537	0	curl	LD_PRELOAD=:/usr/local/lib/curl-openssl/unexpected-eof.so	/usr/bin/curl
+EVT	1797640598.798072	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640600.801125	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640614.818005	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640615.169006	exec_env	6109	6108	548	0	curl	LD_PRELOAD=:/usr/local/lib/curl-openssl/unexpected-eof.so	/usr/bin/curl
+EVT	1797640622.285804	open_mem_path	6143	6138	557	0	ps	/proc/meminfo
+EVT	1797640622.550514	exec_env	6149	6138	557	0	curl	LD_PRELOAD=:/usr/local/lib/curl-openssl/unexpected-eof.so	/usr/bin/curl
+EVT	1797640622.568397	exec_env	6153	6138	557	0	tar	LD_PRELOAD=/usr/local/lib/links-stay-inside.so	/usr/bin/tar
+EVT	1797640622.568440	exec_env	6153	6138	557	0	tar	LD_PRELOAD=/usr/local/lib/links-stay-inside.so	/usr/bin/tar
+EVT	1797640622.582155	exec_env	6156	6138	557	0	curl	LD_PRELOAD=:/usr/local/lib/curl-openssl/unexpected-eof.so	/usr/bin/curl
+EVT	1797640622.828046	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+EVT	1797640624.535271	open_mem_path	6196	6172	559	0	free	/proc/meminfo
+EVT	1797640624.544294	open_mem_path	6197	6172	559	0	ps	/proc/meminfo
+EVT	1797640624.557413	exec_env	6203	6172	559	0	curl	LD_PRELOAD=:/usr/local/lib/curl-openssl/unexpected-eof.so	/usr/bin/curl
+EVT	1797640624.571532	exec_env	6209	6172	559	0	tar	LD_PRELOAD=/usr/local/lib/links-stay-inside.so	/usr/bin/tar
+EVT	1797640624.571563	exec_env	6209	6172	559	0	tar	LD_PRELOAD=/usr/local/lib/links-stay-inside.so	/usr/bin/tar
+EVT	1797640624.831443	open_mem_path	417	1	-1	0	bash	/proc/meminfo
+
+

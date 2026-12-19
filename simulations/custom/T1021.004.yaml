@@ -1,0 +1,10 @@
+attack_technique: T1021.004
+display_name: SSH lateral movement (lab custom, loopback only)
+atomic_tests:
+- name: ssh with a stolen key and run commands
+  description: Uses a private key to log in to the lab account over SSH (the lab sshd on 127.0.0.1:2222) and run a few commands, as an attacker moving to the next host would. The login gets its own audit session, which the scorer links back to this test.
+  supported_platforms: [linux]
+  executor:
+    name: sh
+    command: |
+      ssh -i /root/.ssh/lab_ed25519 -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o BatchMode=yes labops@127.0.0.1 'id; uname -a; head -3 /etc/passwd'

@@ -1,0 +1,54 @@
+title: Shell Spawned by a Non-Shell Program (GTFOBins Pattern)
+id: ea8fa9da-94bf-5835-b75a-bf1bb42f14d3
+status: experimental
+description: A shell was started by awk, find, vim, less, perl and similar tools, the usual shape of a shell escape.
+references:
+- https://attack.mitre.org/techniques/T1059/004/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.execution
+- attack.t1059.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith:
+    - /sh
+    - /bash
+    - /dash
+    - /zsh
+    ParentImage|endswith:
+    - /awk
+    - /gawk
+    - /mawk
+    - /nawk
+    - /find
+    - /vim
+    - /vi
+    - /less
+    - /more
+    - /man
+    - /perl
+    - /ruby
+    - /lua
+    - /busybox
+    - /nmap
+    - /tar
+    - /zip
+    - /git
+    - /env
+    - /expect
+    - /cpan
+    - /emacs
+  filter_git_hooks:
+    ParentImage|endswith: /git
+    CommandLine|contains: .git/hooks
+  filter_tar_compressor:
+    ParentImage|endswith: /tar
+    CommandLine|re: ^\S*sh -c (gzip|bzip2|xz|zstd|lzip|lzma|lzop)( -d)?$
+  condition: selection and not 1 of filter_*
+falsepositives:
+- Scripts that legitimately call system() from awk or perl
+level: medium

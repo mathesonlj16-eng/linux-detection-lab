@@ -1,0 +1,11 @@
+attack_technique: T1003.007
+display_name: Read process memory through /proc (lab custom)
+atomic_tests:
+- name: python script scans /proc/PID/mem
+  description: A script with a harmless name reads the writable memory of a running process and searches it for a secret. Nothing on the command line mentions /proc.
+  supported_platforms: [linux]
+  executor:
+    name: sh
+    command: |
+      python3 /tmp/update_check.py $(pgrep -n -f lab-secret-holder) LAB-SECRET-TOKEN
+    cleanup_command: rm -f /tmp/update_check.py; pkill -f lab-secret-holder; exit 0

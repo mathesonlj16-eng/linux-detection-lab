@@ -1,0 +1,10 @@
+attack_technique: T1685
+display_name: Stop the audit daemon (lab custom)
+atomic_tests:
+- name: kill auditd
+  description: Kills the audit daemon so nothing after this point is written to disk. The lab runner restarts it straight after.
+  supported_platforms: [linux]
+  executor:
+    name: sh
+    command: |
+      pkill -x auditd

@@ -1,0 +1,23 @@
+title: LD_PRELOAD of a System Library (eBPF)
+id: c1162e6a-fd88-5948-8bf4-65316f66a5e2
+status: experimental
+description: 'LD_PRELOAD or LD_AUDIT naming only libraries in system folders. Platforms do this on purpose (memory
+  allocators, sandbox shims), so it is a hunting signal: worth knowing what normally preloads on a host.'
+references:
+- https://attack.mitre.org/techniques/T1574/006/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.stealth
+- attack.t1574.006
+logsource:
+  product: linux
+  service: ebpf
+detection:
+  selection:
+    Kind: exec_env
+    Detail|re: ^LD_(PRELOAD|AUDIT)=[:\s]*(/usr/(local/)?lib(64)?/|/lib(64)?/)[^:\s]*([:\s]+(/usr/(local/)?lib(64)?/|/lib(64)?/)[^:\s]*)*[:\s]*$
+  condition: selection
+falsepositives:
+- jemalloc or tcmalloc preloads; container platform shims
+level: low

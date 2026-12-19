@@ -1,0 +1,25 @@
+title: File Downloaded into a Temp Directory
+id: ceabcf9b-6fa2-51aa-b55a-2c14880005d9
+status: experimental
+description: curl or wget saving a remote file into /tmp, /var/tmp or /dev/shm.
+references:
+- https://attack.mitre.org/techniques/T1105/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.command-and-control
+- attack.t1105
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_tool:
+    Image|endswith:
+    - /curl
+    - /wget
+  selection_out:
+    CommandLine|re: (-o|-O|--output|--output-document)[\s=]*(/tmp|/var/tmp|/dev/shm)/
+  condition: all of selection_*
+falsepositives:
+- Installers and update scripts
+level: medium

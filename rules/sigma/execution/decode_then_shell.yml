@@ -1,0 +1,82 @@
+title: Base64 decoder process
+id: 2947512a-b582-52fb-9a85-bedcd06b138d
+name: lab_b64_decoder
+status: experimental
+description: Base rule for the decode-then-shell correlation.
+references:
+- https://attack.mitre.org/techniques/T1140/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.stealth
+- attack.t1140
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: /base64
+    CommandLine|re: \s-(d|-decode)\b|\s-[a-z]*d
+  condition: selection
+falsepositives:
+- n/a
+level: informational
+generate: false
+---
+title: Bare shell reading stdin
+id: b25849bd-6a8b-56e0-a056-1843b0d52465
+name: lab_bare_shell
+status: experimental
+description: 'Base rule for the decode-then-shell correlation: a shell started with no script or -c argument, i.e.
+  reading commands from a pipe.'
+references:
+- https://attack.mitre.org/techniques/T1059/004/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.execution
+- attack.t1059.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith:
+    - /sh
+    - /bash
+    - /dash
+    - /zsh
+    CommandLine|re: ^\S+$|^\S+\s+-s\s*$
+  condition: selection
+falsepositives:
+- n/a
+level: informational
+generate: false
+---
+title: Base64 Decoded Straight into a Shell
+id: ff552054-8132-5741-ac48-265683055275
+status: experimental
+description: 'A base64 decoder and a bare shell started by the same parent within five seconds: the pipeline `echo
+  ... | base64 -d | sh`. Neither process is alarming alone; together they are.'
+references:
+- https://attack.mitre.org/techniques/T1140/
+- https://attack.mitre.org/techniques/T1059/004/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.stealth
+- attack.execution
+- attack.t1140
+- attack.t1059.004
+correlation:
+  type: temporal
+  rules:
+  - lab_b64_decoder
+  - lab_bare_shell
+  group-by:
+  - Session
+  - ParentProcessId
+  timespan: 5s
+falsepositives:
+- Install scripts that ship an encoded payload
+level: high

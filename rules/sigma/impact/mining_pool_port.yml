@@ -1,0 +1,30 @@
+title: Connection to a Common Mining Pool Port
+id: c44f206d-5e26-578c-bdd9-2f98f795ac87
+status: experimental
+description: An outbound connection to a port mining pools commonly use (3333, 5555, 7777, 14444, 14433, 45700).
+references:
+- https://attack.mitre.org/techniques/T1496/001/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.impact
+- attack.t1496.001
+logsource:
+  product: linux
+  category: network_connection
+detection:
+  selection:
+    DestinationPort:
+    - 3333
+    - 5555
+    - 7777
+    - 14444
+    - 14433
+    - 45700
+    Success:
+    - 'yes'
+    - in_progress
+  condition: selection
+falsepositives:
+- Other services that happen to use these ports
+level: medium

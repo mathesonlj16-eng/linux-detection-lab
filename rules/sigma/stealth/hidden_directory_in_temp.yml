@@ -1,0 +1,22 @@
+title: Hidden Directory Created in a Temp Location
+id: 4ce23d32-3175-59d1-8664-e04ffc93b99b
+status: experimental
+description: mkdir created a dot-directory under /tmp, /var/tmp or /dev/shm, a favourite staging spot for malware.
+references:
+- https://attack.mitre.org/techniques/T1564/001/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.stealth
+- attack.t1564.001
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: /mkdir
+    CommandLine|re: /(tmp|var/tmp|dev/shm)/\.[^/\s]+
+  condition: selection
+falsepositives:
+- Applications that keep caches in hidden temp folders
+level: medium

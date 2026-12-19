@@ -1,0 +1,30 @@
+title: At Job Scheduled
+id: b0bad258-0014-52ca-88d2-d194b50d374b
+status: experimental
+description: A job file was written under /var/spool/cron/atjobs, i.e. at(1) scheduled a one-off command.
+references:
+- https://attack.mitre.org/techniques/T1053/002/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.persistence
+- attack.t1053.002
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection:
+    TargetFilename|startswith:
+    - /var/spool/cron/atjobs/
+    - /var/spool/at/
+    Operation:
+    - create
+    - write
+    - truncate
+    - append
+    - rename_to
+    - link
+  condition: selection
+falsepositives:
+- Administrators scheduling one-off maintenance
+level: medium

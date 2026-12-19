@@ -1,0 +1,81 @@
+title: Discovery utility
+id: 3c28f6b9-7c90-5caf-ac4a-522130198236
+name: lab_discovery_utility
+status: experimental
+description: Base rule for the discovery burst correlation.
+references:
+- https://attack.mitre.org/techniques/T1082/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.discovery
+- attack.t1082
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    Image|endswith:
+    - /uname
+    - /hostname
+    - /uptime
+    - /id
+    - /whoami
+    - /w
+    - /who
+    - /users
+    - /last
+    - /groups
+    - /ss
+    - /netstat
+    - /ip
+    - /ifconfig
+    - /arp
+    - /route
+    - /ps
+    - /lsmod
+    - /lscpu
+    - /lsblk
+    - /lsof
+    - /env
+    - /printenv
+    - /getent
+    - /dmidecode
+    - /systemd-detect-virt
+  condition: selection
+falsepositives:
+- n/a
+level: informational
+generate: false
+---
+title: Burst of Host Discovery Commands
+id: 23cf914a-40ea-580e-aa20-d9c97809fac7
+status: experimental
+description: Four or more different discovery utilities (uname, id, w, ss, ps, lsmod...) in one login session within
+  two minutes. Each is routine alone; a burst of them is what hands-on-keyboard reconnaissance looks like.
+references:
+- https://attack.mitre.org/techniques/T1082/
+- https://attack.mitre.org/techniques/T1033/
+- https://attack.mitre.org/techniques/T1049/
+- https://attack.mitre.org/techniques/T1057/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.discovery
+- attack.t1082
+- attack.t1033
+- attack.t1049
+- attack.t1057
+correlation:
+  type: value_count
+  rules:
+  - lab_discovery_utility
+  group-by:
+  - Session
+  timespan: 2m
+  condition:
+    field: Image
+    gte: 4
+falsepositives:
+- Administrators running health checks by hand
+level: low

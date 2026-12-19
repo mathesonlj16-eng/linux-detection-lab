@@ -1,0 +1,38 @@
+title: Cron Configuration Written
+id: 5588695f-c780-55b2-8cc1-077b8b1e6d43
+status: experimental
+description: A file under /etc/cron* or /var/spool/cron was created or modified. Keyed on the audit watch, so it
+  does not matter whether crontab, a shell redirect or a script did the writing.
+references:
+- https://attack.mitre.org/techniques/T1053/003/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.persistence
+- attack.t1053.003
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection:
+    TargetFilename|startswith:
+    - /etc/cron
+    - /var/spool/cron/
+    Operation:
+    - create
+    - write
+    - truncate
+    - append
+    - rename_to
+    - link
+  filter_pkg:
+    Image|endswith:
+    - /dpkg
+    - /apt
+    - /rpm
+    - /dnf
+    - /yum
+  condition: selection and not filter_pkg
+falsepositives:
+- Package installs and configuration management deploying cron jobs
+level: medium

@@ -1,0 +1,22 @@
+title: Audit Daemon Stopped
+id: 9b09f485-b1ac-5f13-8fb4-edc61cc9d409
+status: experimental
+description: 'auditd wrote its DAEMON_END record: someone stopped or killed the service that writes audit events
+  to disk.'
+references:
+- https://attack.mitre.org/techniques/T1685/
+author: Lucas Matheson
+date: '2026-12-18'
+tags:
+- attack.defense-impairment
+- attack.t1685
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    type: DAEMON_END
+  condition: selection
+falsepositives:
+- Planned restarts and shutdowns
+level: critical

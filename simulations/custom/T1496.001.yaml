@@ -1,0 +1,21 @@
+attack_technique: T1496.001
+display_name: Cryptominer beacon (lab custom, loopback only)
+atomic_tests:
+- name: miner-named binary talks to a pool port
+  description: A binary named xmrig in /tmp opens a connection to port 3333 (a common Stratum mining pool port) on the lab listener and sends a Stratum-style login line. No mining happens.
+  supported_platforms: [linux]
+  executor:
+    name: sh
+    command: |
+      cp /bin/bash /tmp/xmrig
+      /tmp/xmrig -c 'exec 3<>/dev/tcp/127.0.0.1/3333; printf "%s\n" "{\"id\":1,\"method\":\"login\",\"params\":{\"agent\":\"XMRig/6.21\"}}" >&3; sleep 1'
+    cleanup_command: rm -f /tmp/xmrig
+- name: miner renamed as a kernel thread
+  description: Same beacon from a copy named kthreadd in a hidden /tmp folder, so nothing in the name says miner.
+  supported_platforms: [linux]
+  executor:
+    name: sh
+    command: |
+      mkdir -p /tmp/.sys && cp /bin/bash /tmp/.sys/kthreadd
+      /tmp/.sys/kthreadd -c 'exec 3<>/dev/tcp/127.0.0.1/3333; printf "%s\n" "{\"id\":1,\"method\":\"login\"}" >&3; sleep 1'
+    cleanup_command: rm -rf /tmp/.sys

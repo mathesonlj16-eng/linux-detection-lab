@@ -1,0 +1,10 @@
+attack_technique: T1685.004
+display_name: Disable or modify the Linux audit system (lab custom)
+atomic_tests:
+- name: remove one audit watch
+  description: Quietly removes the /etc/shadow watch, leaving every other rule in place.
+  supported_platforms: [linux]
+  executor:
+    name: sh
+    command: |
+      auditctl -W /etc/shadow -p rwa -k shadow
